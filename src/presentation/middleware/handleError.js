@@ -6,6 +6,8 @@ const statusByCode = {
   NOT_FOUND: 404,
   LINK_CONFLICT: 409,
   DUPLICATE_EXTERNAL_ID: 409,
+  EXTERNAL_FAILURE: 502,
+  EXTERNAL_TIMEOUT: 504,
 };
 
 function handleError(error, request, response, next) {

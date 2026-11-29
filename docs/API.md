@@ -25,6 +25,8 @@ No Postman, crie a variável `baseUrl` com a URL base. Em `POST` e `PUT`, seleci
 | POST | `/api/ninjas` | 201 · Ninja cadastrado |
 | PUT | `/api/ninjas/:id` | 200 · Ninja atualizado |
 | DELETE | `/api/ninjas/:id` | 204 · Sem corpo |
+| GET | `/api/external/characters?name=Naruto` | 200 · Até dez personagens externos |
+| POST | `/api/external/characters/:externalId/import` | 201 · Ninja importado |
 
 As listagens retornam `[]` quando a coleção estiver vazia. As referências nas respostas aparecem como IDs locais. `GET /` retorna `{"name":"Tô Certo (Dattebayo)"}`. `GET /health` retorna `{"status":"ok","database":"connected"}` com HTTP 200. Se o MongoDB ficar indisponível depois que o servidor iniciou, `/health` retorna HTTP 503 com `{"status":"unavailable","database":"disconnected"}`.
 
@@ -121,13 +123,73 @@ Outros exemplos de atualização parcial.
 
 Para excluir os registros do exemplo, envie `DELETE` para o ninja, depois para o clã e por fim para a vila, usando seus IDs. Cada exclusão bem-sucedida retorna HTTP 204 com corpo vazio. A exclusão da vila retorna HTTP 409 se houver clãs ou ninjas vinculados. A exclusão do clã também retorna HTTP 409 se houver ninjas vinculados.
 
+## Pesquisa e importação da Dattebayo API
+
+As duas rotas consultam a API externa. O endereço padrão é `https://dattebayo-api.onrender.com` e pode ser alterado com `DATTEBAYO_API_URL`. [Configuração do endereço externo](INSTALACAO.md#endereço-da-dattebayo-api)
+
+### 1. Pesquisar Naruto Uzumaki
+
+No Postman, envie `GET {{baseUrl}}/api/external/characters` e adicione `name` com valor `Naruto Uzumaki` na aba **Params**. `name` precisa ser texto não vazio. A pesquisa retorna até dez resultados por consulta, sem persistência. Quando a busca não encontra personagens, retorna `[]` com HTTP 200.
+
+Exemplo de resposta HTTP 200.
+
+```json
+[
+  {
+    "externalId": 1344,
+    "name": "Naruto Uzumaki",
+    "rank": "Kage",
+    "clan": "Uzumaki",
+    "affiliations": ["Konohagakure", "Mount Myōboku", "Allied Shinobi Forces"]
+  }
+]
+```
+
+`rank`, `clan` e `affiliations` aparecem quando há valores utilizáveis. `clan` pode ser texto ou uma lista de nomes. `affiliations` sempre é uma lista de nomes quando presente.
+
+### 2. Importar o personagem escolhido
+
+Envie `POST {{baseUrl}}/api/external/characters/1344/import`. Use os dígitos decimais de `externalId` na URL. O ID externo aceita `0` e deve ser um inteiro não negativo representável com exatidão em JavaScript. A importação usa os dados obtidos por uma nova consulta externa.
+
+Para importar sem vínculos, deixe **Body** em **none** ou envie `{}` como JSON. Para vincular a registros locais existentes, use o `_id` retornado no cadastro de cada recurso. Por exemplo, com as variáveis criadas no [exemplo de CRUD](#exemplo-sequencial-no-postman), o corpo seria o seguinte.
+
+```json
+{
+  "villageId": "{{villageId}}",
+  "clanId": "{{clanId}}"
+}
+```
+
+O corpo aceita somente `villageId` e `clanId`. Cada vínculo pode ser omitido ou enviado como `null`. Os vínculos usam IDs locais, e nomes de clãs e afiliações da API externa aparecem apenas no resumo. Neste fluxo, a aplicação grava um ninja por requisição.
+
+Exemplo de resposta HTTP 201 para uma importação sem vínculos.
+
+```json
+{
+  "_id": "674000000000000000000004",
+  "name": "Naruto Uzumaki",
+  "externalId": 1344,
+  "rank": "Kage",
+  "createdAt": "2026-11-29T15:00:00.000Z",
+  "updatedAt": "2026-11-29T15:00:00.000Z"
+}
+```
+
+O rank vem do primeiro texto válido de `rank.ninjaRank`. A ordem reconhecida, do período mais recente ao mais antigo, é `Gaiden`, `Blank Period`, `Part II`, `Part I`. Quando nenhum desses períodos tem um rank utilizável, o campo é omitido.
+
+### 3. Consultar o ninja salvo
+
+Use o `_id` da resposta em `GET {{baseUrl}}/api/ninjas/:id` para conferir o registro. Repetir a importação de `1344` retorna HTTP 409 e preserva o ninja existente. Um ID externo sem personagem retorna HTTP 404. Consultas externas têm limite de dez segundos e são feitas a cada solicitação.
+
 ## Respostas de erro
 
 | HTTP | Quando ocorre | Exemplo de corpo |
 | --- | --- | --- |
 | 400 | Dados ou JSON inválidos, ID malformado ou referência inexistente | `{"message":"A vila informada não existe."}` |
-| 404 | Registro alvo ou rota inexistente | `{"message":"Ninja não encontrado."}` |
+| 404 | Registro alvo, personagem externo ou rota inexistente | `{"message":"Personagem externo não encontrado."}` |
 | 409 | `externalId` duplicado na coleção ou exclusão impedida por vínculo | `{"message":"O clã possui ninjas vinculados."}` |
 | 500 | Falha inesperada ao processar a requisição | `{"message":"Ocorreu um erro interno."}` |
+| 502 | Falha de comunicação ou resposta externa inválida | `{"message":"A Dattebayo API retornou uma resposta inválida."}` |
+| 504 | Tempo limite da consulta à API externa | `{"message":"A Dattebayo API demorou demais para responder."}` |
 
 Os services verificam referências e vínculos em consultas separadas das gravações. Requisições concorrentes podem intercalar essas operações. [Arquitetura da API](ARQUITETURA.md)

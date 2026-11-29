@@ -35,7 +35,7 @@ A camada Domain fica no desenho arquitetural até haver regras que justifiquem r
 
 ### Abordagem orientada a serviços
 
-O projeto adota uma abordagem orientada a serviços em um único servidor Node.js. Os services de Vila, Clã e Ninja concentram as operações de negócio de cada recurso. Cada um valida seus próprios atributos e aplica as regras de relacionamento pertinentes. A integração externa está planejada como outro service.
+O projeto adota uma abordagem orientada a serviços em um único servidor Node.js. Os services de Vila, Clã e Ninja concentram as operações de negócio de cada recurso. Cada um valida seus próprios atributos e aplica as regras de relacionamento pertinentes. `CharacterImportService` coordena a consulta externa e reutiliza o cadastro de ninja.
 
 Os três services expõem `create(data)`, `findAll()`, `findById(id)`, `updateById(id, data)` e `deleteById(id)`. Recebem dados em objetos JavaScript e IDs como strings de 24 dígitos hexadecimais. Retornam os registros processados ou a lista correspondente e sinalizam falhas esperadas com `AppError`. O `index.js` fornece explicitamente os repositories a cada service, o service a cada controller e o controller a cada router. Outra funcionalidade pode chamar o mesmo contrato e reutilizar as regras de negócio. [Guia da API e exemplos](API.md)
 
@@ -174,27 +174,52 @@ As referências Mongoose indicam o tipo e o model relacionado. Os services verif
 - O service de ninja consulta a vila e o clã referenciados no cadastro e quando os vínculos são alterados.
 - O service de vila impede a exclusão com clãs ou ninjas vinculados. O de clã impede a exclusão com ninjas vinculados. O de ninja permite a exclusão normal.
 - `PUT` usa atualização parcial. Campos omitidos mantêm o valor registrado. Referências enviadas como `null` ficam sem associação e `externalId: null` remove o campo.
-- O conflito de `externalId` é identificado pelo índice único do MongoDB e traduzido na escrita. A importação poderá reutilizar o contrato do service.
+- O conflito de `externalId` é identificado pelo índice único do MongoDB e traduzido na escrita. A importação usa o mesmo contrato do cadastro de ninja e o mesmo tratamento de duplicidade.
 
 As verificações de vínculo usam consultas separadas das gravações. Operações concorrentes podem se intercalar entre a consulta e a escrita. O MongoDB garante a unicidade do índice de `externalId` e os services aplicam as regras de relacionamento no fluxo convencional.
 
 ## Integração com a Dattebayo API
 
-A busca retornará candidatos para seleção. Na importação solicitada pelo cliente, o serviço de aplicação mapeará os dados relevantes para o cadastro local e validará a entrada conforme as regras de Ninja. O adaptador em `infrastructure/external` será responsável pela comunicação HTTP via `fetch` nativo. O serviço reutilizará o cadastro de Ninja para persistir um personagem válido.
+O `index.js` fornece `DattebayoClient` e `NinjaService` ao `CharacterImportService`. O client em `infrastructure/external` consulta a URL de `DATTEBAYO_API_URL` ou o endereço padrão `https://dattebayo-api.onrender.com`. Usa `fetch` nativo com limite de dez segundos, confere o JSON e valida `id` e `name` antes de entregar os dados ao service. [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
 
-Antes de implementar, confirme a disponibilidade da API, os endpoints, o formato das respostas e quais dados têm correspondência local. O tratamento de campos ausentes e os critérios de duplicidade serão definidos com base nessa verificação. [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
+Na busca, `CharacterImportService.searchCharacters(name)` valida o nome e resume até dez resultados sem persistência. Na importação, `importCharacter(externalId, data)` solicita o objeto individual à API, confere a resposta por meio do client e encaminha `externalId`, `name`, `rank` quando disponível e os vínculos locais fornecidos para `NinjaService.create(data)`. O rank usa o primeiro texto válido entre `Gaiden`, `Blank Period`, `Part II` e `Part I`, nessa ordem. Clã e afiliações externos servem apenas para exibição. O NinjaService valida os vínculos e o repository grava o registro no MongoDB.
+
+O middleware responde com 404 para personagem inexistente, 409 para duplicidade, 502 para falha de comunicação ou resposta inválida e 504 quando a consulta excede o limite de tempo. A integração depende da disponibilidade e do formato da API externa. As consultas usam acesso direto à origem, sem cache ou retentativa automática na aplicação. [Guia de pesquisa e importação](API.md#pesquisa-e-importação-da-dattebayo-api)
 
 ```mermaid
-flowchart TD
-    Search["Cliente solicita busca"] --> Service["Serviço da aplicação usa o contrato de consulta"]
-    Service --> Adapter["Adaptador externo consulta via fetch"]
-    Adapter --> API["Dattebayo API"]
-    API --> Format["Adaptador interpreta a resposta"]
-    Format --> Candidates["Serviço retorna os candidatos ao cliente"]
-    Candidates --> Import["Cliente seleciona um personagem e solicita a importação"]
-    Import --> Map["Serviço mapeia os dados para o cadastro local"]
-    Map --> Validate{"Dados atendem às regras de Ninja?"}
-    Validate -->|Sim| Save["Serviço de Ninja grava via repository"]
-    Save --> Database[("MongoDB local")]
-    Validate -->|Não| Error["Aplicação retorna erro de validação"]
+sequenceDiagram
+    participant H as Cliente HTTP
+    participant C as CharacterImportController
+    participant S as CharacterImportService
+    participant D as DattebayoClient
+    participant A as Dattebayo API
+    participant N as NinjaService
+    participant P as NinjaRepository
+    participant M as MongoDB
+    alt Pesquisa por nome
+        H->>C: GET /api/external/characters?name=Naruto
+        C->>S: searchCharacters(name)
+        S->>D: Pesquisa com nome validado
+        D->>A: GET /characters com name e limit=10
+        A-->>D: Lista paginada
+        D-->>S: Lista validada
+        S-->>C: Resumos ou array vazio
+        C-->>H: HTTP 200
+    else Importação por ID externo
+        H->>C: POST /api/external/characters/:externalId/import
+        C->>S: importCharacter(externalId, data)
+        S->>D: Consulta pelo ID externo validado
+        D->>A: GET /characters/:externalId
+        A-->>D: Objeto do personagem
+        D-->>S: Personagem validado
+        S->>N: create com campos mapeados e vínculos locais
+        N->>N: Valida dados e consulta vínculos informados
+        N->>P: Solicita gravação do ninja
+        P->>M: Insere com índice único de externalId
+        M-->>P: Confirma gravação
+        P-->>N: Ninja cadastrado
+        N-->>S: Ninja cadastrado
+        S-->>C: Ninja cadastrado
+        C-->>H: HTTP 201
+    end
 ```

@@ -10,9 +10,9 @@
 
 Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O objetivo é construir uma API para cadastrar e consultar personagens e suas relações, com dados próprios e a opção de importar personagens de uma fonte externa.
 
-**Status.** A Fase 03 disponibilizou os 15 endpoints CRUD de Vila, Clã e Ninja, além das duas rotas de estado. A importação de personagens está prevista para a Fase 04.
+**Status.** A Fase 04 adicionou a pesquisa e a importação de personagens da Dattebayo API. O projeto oferece 19 endpoints, incluindo os CRUDs e as rotas de estado.
 
-[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 03](reports/03-api.md)
+[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 04](reports/04-integracao.md)
 
 ## Rotas disponíveis
 
@@ -21,6 +21,8 @@ Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O
 | `GET /` | HTTP 200 com o nome do projeto. |
 | `GET /health` | HTTP 200 quando o MongoDB responde ao teste de conexão ou HTTP 503 quando o banco fica indisponível após a inicialização. |
 | `/api/villages`, `/api/clans`, `/api/ninjas` | Cada recurso oferece listagem, busca por ID, cadastro, atualização parcial via `PUT` e exclusão. |
+| `GET /api/external/characters?name=Naruto` | Pesquisa até dez personagens na Dattebayo API. |
+| `POST /api/external/characters/:externalId/import` | Cadastra o personagem escolhido como ninja, com vínculos locais opcionais. |
 
 ## Requisitos acadêmicos
 
@@ -43,15 +45,15 @@ Os três modelos têm `_id` gerado pelo Mongoose, `name` obrigatório e sem espa
 
 Os services verificam as referências informadas e impedem a exclusão de vilas ou clãs com vínculos ativos. Os repositories executam as operações de persistência e as consultas de vínculo. [Modelagem e contratos de persistência](docs/ARQUITETURA.md#persistência-implementada-na-fase-02)
 
-## Integração planejada
+## Integração com a Dattebayo API
 
-Também está prevista a pesquisa de personagens na Dattebayo API e a importação de personagens selecionados para o MongoDB local. A Fase 01 realizou consultas de diagnóstico. Na fase de integração, um serviço dedicado fará as consultas com `fetch` nativo e os campos serão mapeados para o cadastro local. [URL base da Dattebayo API](https://dattebayo-api.onrender.com) · [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
+A pesquisa retorna um resumo dos personagens sem gravar no MongoDB. A importação consulta novamente o personagem pelo ID externo e reaproveita o cadastro de ninja. A URL padrão é `https://dattebayo-api.onrender.com` e pode ser configurada por `DATTEBAYO_API_URL`. [Exemplo de pesquisa e importação](docs/API.md#pesquisa-e-importação-da-dattebayo-api) · [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
 
 ## Tecnologias e arquitetura
 
-A aplicação usa Node.js, JavaScript puro com CommonJS, Express, MongoDB e Mongoose. A integração externa usará `fetch` nativo. O versionamento usa Git e GitHub.
+A aplicação usa Node.js, JavaScript puro com CommonJS, Express, MongoDB e Mongoose. A integração externa usa `fetch` nativo. O versionamento usa Git e GitHub.
 
-Um único servidor Node.js reúne os services de Vila, Clã e Ninja. Cada service tem responsabilidades de negócio próprias e contratos definidos. O `index.js` fornece explicitamente os repositories de cada service e conecta os services aos controllers e às rotas. [Documentação de arquitetura](docs/ARQUITETURA.md)
+Um único servidor Node.js reúne os services de Vila, Clã, Ninja e importação de personagens. Cada service tem responsabilidades próprias e contratos definidos. O `index.js` fornece explicitamente as dependências e conecta os services aos controllers e às rotas. [Documentação de arquitetura](docs/ARQUITETURA.md)
 
 ## Roadmap
 

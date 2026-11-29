@@ -49,6 +49,10 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 Edite `MONGODB_URI` e `PORT` no `.env` se for necessário. Os padrões são `mongodb://127.0.0.1:27017/dattebayo_db` e `3000`. Os scripts carregam `.env` com o próprio Node.js. Variáveis já definidas na sessão do PowerShell têm precedência. O Git ignora `.env` e mantém `.env.example` disponível para versionamento. [Opções de linha de comando do Node.js](https://nodejs.org/docs/latest-v24.x/api/cli.html)
 
+### Endereço da Dattebayo API
+
+As rotas externas usam `https://dattebayo-api.onrender.com` por padrão. Para usar outro endereço, defina `DATTEBAYO_API_URL` no `.env` e reinicie o servidor. O acesso observado à API pública usa HTTPS e dispensa credenciais. Cada requisição externa tem um limite de dez segundos. [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
+
 ### Inicialização e verificação
 
 Execute `npm.cmd start` para iniciar a aplicação ou `npm.cmd run dev` para reiniciá-la automaticamente quando os arquivos JavaScript carregados forem alterados. O terminal confirma a conexão com o MongoDB e mostra o endereço HTTP. Se a conexão inicial falhar, o servidor encerra com erro antes de abrir a porta.
@@ -73,3 +77,4 @@ curl.exe -i http://localhost:3000/health
 | A conexão com o MongoDB é recusada | Confira se o MongoDB está em execução e se a URI usa a porta configurada. Para testar a porta padrão, use `Test-NetConnection 127.0.0.1 -Port 27017`. |
 | A porta HTTP está ocupada (`EADDRINUSE`) | Confira o processo que usa a porta com `Get-NetTCPConnection -LocalPort <porta>` e siga a configuração de porta definida para a aplicação. |
 | A resposta HTTP é `404` | Confira o método, o caminho e a porta na documentação da rota. |
+| A rota externa retorna `502` ou `504` | Confira `DATTEBAYO_API_URL` e se o ambiente consegue acessar a API externa. O código `504` indica que a consulta ultrapassou o tempo limite. |

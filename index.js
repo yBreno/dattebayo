@@ -18,6 +18,10 @@ const createNinjaController = require('./src/presentation/controllers/ninjaContr
 const createVillageRoutes = require('./src/presentation/routes/villageRoutes');
 const createClanRoutes = require('./src/presentation/routes/clanRoutes');
 const createNinjaRoutes = require('./src/presentation/routes/ninjaRoutes');
+const createDattebayoClient = require('./src/infrastructure/external/dattebayoClient');
+const createCharacterImportService = require('./src/application/services/characterImportService');
+const createCharacterImportController = require('./src/presentation/controllers/characterImportController');
+const createExternalRoutes = require('./src/presentation/routes/externalRoutes');
 const handleError = require('./src/presentation/middleware/handleError');
 
 async function start() {
@@ -43,6 +47,8 @@ async function start() {
   const villageService = createVillageService({ villageRepository, clanRepository, ninjaRepository });
   const clanService = createClanService({ clanRepository, villageRepository, ninjaRepository });
   const ninjaService = createNinjaService({ ninjaRepository, villageRepository, clanRepository });
+  const dattebayoClient = createDattebayoClient(process.env.DATTEBAYO_API_URL);
+  const characterImportService = createCharacterImportService({ dattebayoClient, ninjaService });
 
   const app = express();
   app.use(express.json());
@@ -50,6 +56,7 @@ async function start() {
   app.use('/api/villages', createVillageRoutes(createVillageController(villageService)));
   app.use('/api/clans', createClanRoutes(createClanController(clanService)));
   app.use('/api/ninjas', createNinjaRoutes(createNinjaController(ninjaService)));
+  app.use('/api/external', createExternalRoutes(createCharacterImportController(characterImportService)));
   app.use((request, response) => response.status(404).json({ message: 'Rota não encontrada.' }));
   app.use(handleError);
 
