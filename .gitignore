@@ -1,0 +1,22 @@
+# Dependências
+node_modules/
+
+# Configuração local e segredos
+.env
+.env.*
+!.env.example
+
+# Logs e arquivos temporários
+logs/
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+tmp/
+temp/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini

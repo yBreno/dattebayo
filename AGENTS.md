@@ -1,0 +1,23 @@
+# Tô Certo (Dattebayo)
+
+Trabalho final da disciplina de Back-end de Ciência da Computação. O projeto é uma API REST para vilas (`Village`), clãs (`Clan`) e ninjas (`Ninja`) do universo de Naruto.
+
+## Escopo acadêmico
+
+- Modele as três entidades relacionadas, implemente CRUD completo para cada uma e persista os dados no MongoDB.
+- Use a Dattebayo API para pesquisar e importar personagens. Confirme disponibilidade, endpoints e formato das respostas antes de implementar a integração.
+- Preserve a possibilidade de clãs sem vila definida e ninjas sem vila atual ou sem clã conhecido. Revise os atributos preliminares antes de implementar e obtenha aprovação antes de impor obrigatoriedade que afete esses casos.
+- A entrega acadêmica inclui código-fonte, preferencialmente em Git, vídeo de até cinco minutos gravado pelos alunos sem geração por IA e `integrantes.txt` com nome completo e RA fornecidos pelos integrantes.
+
+## Tecnologias e arquitetura
+
+- Use Node.js, JavaScript puro, CommonJS (`require` e `module.exports`), Express, MongoDB Community, Mongoose, `fetch` nativo, Git e GitHub.
+- O escopo exclui TypeScript, Docker, Prisma, NestJS, microsserviços, frameworks de injeção de dependências, autenticação e frontend. Mantenha o código simples, legível e didático. Evite abstrações excessivas e só instale dependências necessárias ao escopo aprovado.
+- Siga a Clean Architecture simplificada com um único servidor e serviços orientados a responsabilidades e contratos de negócio. Mantenha os serviços de aplicação independentes de Express e Mongoose. Use injeção manual no `index.js` quando necessário.
+- Use inglês nos identificadores de código, `PascalCase` para nomes de entidades e classes, `camelCase` para funções e variáveis e nomes de diretórios em minúsculas. Escreva todos os documentos e relatórios em português brasileiro.
+
+## Trabalho por fases
+
+- Antes de alterar arquivos, consulte o roadmap no [README](README.md), a [arquitetura](docs/ARQUITETURA.md), a [instalação](docs/INSTALACAO.md) e os relatórios das fases anteriores em [reports](reports/).
+- Trabalhe apenas na fase autorizada e dentro do escopo aprovado. Encerre após concluir a fase e aguarde autorização humana antes de iniciar a seguinte ou alterar o roadmap.
+- Gere um relatório técnico em `reports/` para cada fase. Registre decisões, alterações, validações efetivamente realizadas, problemas, pendências e status final. Informe esses pontos na entrega da fase e inclua o caminho do relatório.
