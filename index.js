@@ -6,6 +6,19 @@ const {
   isDatabaseAvailable,
 } = require('./src/infrastructure/database/mongodb');
 const createStatusRoutes = require('./src/presentation/routes/status');
+const villageRepository = require('./src/infrastructure/repositories/villageRepository');
+const clanRepository = require('./src/infrastructure/repositories/clanRepository');
+const ninjaRepository = require('./src/infrastructure/repositories/ninjaRepository');
+const createVillageService = require('./src/application/services/villageService');
+const createClanService = require('./src/application/services/clanService');
+const createNinjaService = require('./src/application/services/ninjaService');
+const createVillageController = require('./src/presentation/controllers/villageController');
+const createClanController = require('./src/presentation/controllers/clanController');
+const createNinjaController = require('./src/presentation/controllers/ninjaController');
+const createVillageRoutes = require('./src/presentation/routes/villageRoutes');
+const createClanRoutes = require('./src/presentation/routes/clanRoutes');
+const createNinjaRoutes = require('./src/presentation/routes/ninjaRoutes');
+const handleError = require('./src/presentation/middleware/handleError');
 
 async function start() {
   const port = Number(process.env.PORT ?? 3000);
@@ -27,9 +40,18 @@ async function start() {
 
   console.log('Conexão com o MongoDB estabelecida.');
 
+  const villageService = createVillageService({ villageRepository, clanRepository, ninjaRepository });
+  const clanService = createClanService({ clanRepository, villageRepository, ninjaRepository });
+  const ninjaService = createNinjaService({ ninjaRepository, villageRepository, clanRepository });
+
   const app = express();
   app.use(express.json());
   app.use(createStatusRoutes(isDatabaseAvailable));
+  app.use('/api/villages', createVillageRoutes(createVillageController(villageService)));
+  app.use('/api/clans', createClanRoutes(createClanController(clanService)));
+  app.use('/api/ninjas', createNinjaRoutes(createNinjaController(ninjaService)));
+  app.use((request, response) => response.status(404).json({ message: 'Rota não encontrada.' }));
+  app.use(handleError);
 
   const server = app.listen(port);
   try {

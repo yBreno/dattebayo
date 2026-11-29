@@ -6,7 +6,7 @@ Trabalho final da disciplina de Back-end de Ciência da Computação. O projeto 
 
 - Modele as três entidades relacionadas, implemente CRUD completo para cada uma e persista os dados no MongoDB.
 - Use a Dattebayo API para pesquisar e importar personagens. Confirme disponibilidade, endpoints e formato das respostas antes de implementar a integração.
-- Preserve a possibilidade de clãs sem vila definida e ninjas sem vila atual ou sem clã conhecido. Revise os atributos preliminares antes de implementar e obtenha aprovação antes de impor obrigatoriedade que afete esses casos.
+- Preserve os atributos da V1 e os vínculos opcionais documentados em [Arquitetura](docs/ARQUITETURA.md#entidades-e-relacionamentos-da-v1). Obtenha aprovação antes de exigir vínculos para clãs sem vila definida ou ninjas sem vila atual ou sem clã conhecido.
 - A entrega acadêmica inclui código-fonte, preferencialmente em Git, vídeo de até cinco minutos gravado pelos alunos sem geração por IA e `integrantes.txt` com nome completo e RA fornecidos pelos integrantes.
 
 ## Tecnologias e arquitetura

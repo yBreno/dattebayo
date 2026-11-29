@@ -10,9 +10,9 @@
 
 Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O objetivo é construir uma API para cadastrar e consultar personagens e suas relações, com dados próprios e a opção de importar personagens de uma fonte externa.
 
-**Status.** A Fase 01 configurou o servidor Express, a conexão obrigatória com o MongoDB e as rotas HTTP iniciais. Os CRUDs e a importação permanecem no planejamento.
+**Status.** A Fase 03 disponibilizou os 15 endpoints CRUD de Vila, Clã e Ninja, além das duas rotas de estado. A importação de personagens está prevista para a Fase 04.
 
-[Instalação no Windows](docs/INSTALACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 01](reports/01-estrutura.md)
+[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 03](reports/03-api.md)
 
 ## Rotas disponíveis
 
@@ -20,6 +20,7 @@ Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O
 | --- | --- |
 | `GET /` | HTTP 200 com o nome do projeto. |
 | `GET /health` | HTTP 200 quando o MongoDB responde ao teste de conexão ou HTTP 503 quando o banco fica indisponível após a inicialização. |
+| `/api/villages`, `/api/clans`, `/api/ninjas` | Cada recurso oferece listagem, busca por ID, cadastro, atualização parcial via `PUT` e exclusão. |
 
 ## Requisitos acadêmicos
 
@@ -30,15 +31,19 @@ Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O
 
 A entrega incluirá o código-fonte, preferencialmente em um repositório Git, um vídeo de até cinco minutos gravado pelos alunos sem geração por IA e um arquivo de texto com o nome completo e o RA de cada integrante.
 
-## Entidades e funcionalidades planejadas
+## Modelos da V1
 
-| Entidade | Atributos preliminares |
-| --- | --- |
-| Vila (`Village`) | ID, nome, país e líder. |
-| Clã (`Clan`) | ID, nome, habilidade característica e referência à vila. |
-| Ninja (`Ninja`) | ID, nome, rank e referências à vila e ao clã. |
+| Entidade | Coleção | Campos opcionais |
+| --- | --- | --- |
+| Vila (`Village`) | `villages` | `country`, `leader`, `externalId` |
+| Clã (`Clan`) | `clans` | `ability`, `villageId`, `externalId` |
+| Ninja (`Ninja`) | `ninjas` | `rank`, `villageId`, `clanId`, `externalId` |
 
-Cada entidade terá CRUD completo. Uma vila pode reunir vários clãs e ninjas, e um clã pode reunir vários ninjas. A modelagem considerará clãs sem vila definida e ninjas sem clã conhecido ou sem vínculo atual com uma vila. Os atributos e as regras serão revisados antes da implementação.
+Os três modelos têm `_id` gerado pelo Mongoose, `name` obrigatório e sem espaços nas extremidades, além de `createdAt` e `updatedAt`. Uma vila pode ter vários clãs e ninjas. Um clã pode ter vários ninjas. Os vínculos no clã e no ninja são opcionais. `externalId` aceita inteiros não negativos e tem unicidade por coleção quando informado.
+
+Os services verificam as referências informadas e impedem a exclusão de vilas ou clãs com vínculos ativos. Os repositories executam as operações de persistência e as consultas de vínculo. [Modelagem e contratos de persistência](docs/ARQUITETURA.md#persistência-implementada-na-fase-02)
+
+## Integração planejada
 
 Também está prevista a pesquisa de personagens na Dattebayo API e a importação de personagens selecionados para o MongoDB local. A Fase 01 realizou consultas de diagnóstico. Na fase de integração, um serviço dedicado fará as consultas com `fetch` nativo e os campos serão mapeados para o cadastro local. [URL base da Dattebayo API](https://dattebayo-api.onrender.com) · [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
 
@@ -46,7 +51,7 @@ Também está prevista a pesquisa de personagens na Dattebayo API e a importaç�
 
 A aplicação usa Node.js, JavaScript puro com CommonJS, Express, MongoDB e Mongoose. A integração externa usará `fetch` nativo. O versionamento usa Git e GitHub.
 
-Um único servidor Node.js reunirá serviços de negócio com responsabilidades e contratos definidos. A Clean Architecture simplificada organiza o domínio, os serviços da aplicação, os adaptadores de infraestrutura e a comunicação HTTP. O `index.js` já conecta o adaptador de banco de dados às rotas de estado. [Documentação de arquitetura](docs/ARQUITETURA.md)
+Um único servidor Node.js reúne os services de Vila, Clã e Ninja. Cada service tem responsabilidades de negócio próprias e contratos definidos. O `index.js` fornece explicitamente os repositories de cada service e conecta os services aos controllers e às rotas. [Documentação de arquitetura](docs/ARQUITETURA.md)
 
 ## Roadmap
 
