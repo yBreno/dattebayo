@@ -11,7 +11,7 @@
 | MongoDB Compass (opcional) | Consultar as coleções por uma interface gráfica. | [Download do MongoDB Compass](https://www.mongodb.com/try/download/compass) |
 | Postman ou Insomnia (opcionais) | Enviar requisições HTTP à API local. | [Download do Postman](https://www.postman.com/downloads/) · [Download do Insomnia](https://insomnia.rest/download) |
 
-O manifesto usa Express 5 e Mongoose 9. O MongoDB Community 8.0 é uma linha compatível com o Mongoose escolhido. [Instalação do Express](https://expressjs.com/en/starter/installing/) · [Requisitos do Mongoose 9](https://mongoosejs.com/docs/migrating_to_9.html) · [Compatibilidade com o MongoDB](https://mongoosejs.com/docs/compatibility.html)
+O manifesto exige Node.js 24.10.0 ou superior e usa Express 5.3.0 e Mongoose 9.13.1. A regressão final usou MongoDB Community 9.0.8. A linha MongoDB 8.0 também é compatível com o Mongoose escolhido. [Opções no Node.js 24.10.0](https://nodejs.org/download/release/v24.10.0/docs/api/cli.html) · [Compatibilidade do Mongoose com MongoDB](https://mongoosejs.com/docs/compatibility.html)
 
 Se as ferramentas já estiverem instaladas, confira as versões no PowerShell.
 
@@ -21,7 +21,7 @@ node --version
 npm.cmd --version
 ```
 
-Quem já tem uma cópia local pode abrir o PowerShell na raiz do projeto. Tenha uma revisão que contenha o `package.json` e o `package-lock.json` da Fase 01. Para obter uma cópia do repositório oficial, use os comandos abaixo.
+Quem já tem uma cópia local pode abrir o PowerShell na raiz do projeto. Para obter uma cópia do repositório oficial, use os comandos abaixo com uma conta que tenha acesso.
 
 ```powershell
 git clone https://github.com/yBreno/dattebayo.git
@@ -41,7 +41,7 @@ npm.cmd ci
 
 ### Conexão com o MongoDB
 
-Inicie o MongoDB Community antes da aplicação. Se a instalação criou o serviço padrão do Windows, confira o estado com `Get-Service -Name MongoDB`. Crie o arquivo de configuração local se ele ainda não existir.
+Inicie o MongoDB Community antes da aplicação. Se a instalação criou o serviço padrão do Windows, confira o estado com `Get-Service -Name MongoDB`. Quando necessário, inicie o serviço com `Start-Service -Name MongoDB` em um PowerShell com permissão para gerenciar serviços. Crie o arquivo de configuração local se ele ainda não existir.
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -55,7 +55,7 @@ As rotas externas usam `https://dattebayo-api.onrender.com` por padrão. Para us
 
 ### Inicialização e verificação
 
-Execute `npm.cmd start` para iniciar a aplicação ou `npm.cmd run dev` para reiniciá-la automaticamente quando os arquivos JavaScript carregados forem alterados. O terminal confirma a conexão com o MongoDB e mostra o endereço HTTP. Se a conexão inicial falhar, o servidor encerra com erro antes de abrir a porta.
+Execute `npm.cmd start` para iniciar a aplicação ou `npm.cmd run dev` para reiniciá-la automaticamente quando os arquivos JavaScript carregados forem alterados. O terminal confirma a conexão com o MongoDB e mostra o endereço HTTP. O Express escuta em `127.0.0.1`, disponível na máquina em que o servidor executa. Se a conexão inicial falhar, o servidor encerra com erro antes de abrir a porta.
 
 Em outro terminal, consulte as rotas com a porta mostrada na inicialização. Com o padrão de `3000`, use os seguintes comandos.
 
@@ -66,6 +66,8 @@ curl.exe -i http://localhost:3000/health
 
 `GET /` retorna HTTP 200 com `{"name":"Tô Certo (Dattebayo)"}`. `GET /health` retorna HTTP 200 com `{"status":"ok","database":"connected"}` enquanto o MongoDB responde. Se o banco ficar indisponível com o servidor já iniciado, `GET /health` retorna HTTP 503 com `{"status":"unavailable","database":"disconnected"}`. Encerre a aplicação com `Ctrl+C` no terminal em que ela foi iniciada.
 
+Para demonstrar os cadastros em um banco separado, ajuste `MONGODB_URI` para um nome próprio, como `mongodb://127.0.0.1:27017/dattebayo_demo`, e reinicie a aplicação. [Sequência no Postman](API.md#collection-do-postman)
+
 ### Problemas comuns
 
 | Sintoma | O que verificar |
@@ -73,8 +75,9 @@ curl.exe -i http://localhost:3000/health
 | `git` ou `node` não é reconhecido | Reabra o PowerShell após a instalação e use `Get-Command` para conferir se o executável está no `PATH`. |
 | `npm.ps1` é bloqueado pelo PowerShell | Execute `npm.cmd` para usar o lançador do Windows. |
 | O clone pede credenciais ou informa que o repositório não foi encontrado | Confirme a URL e o acesso da sua conta do GitHub ao repositório oficial. |
-| O npm informa que `package.json` está ausente | Confira se o terminal está na raiz e se sua revisão inclui a Fase 01. |
+| O npm informa que `package.json` está ausente | Confira se o terminal está na raiz do repositório. |
 | A conexão com o MongoDB é recusada | Confira se o MongoDB está em execução e se a URI usa a porta configurada. Para testar a porta padrão, use `Test-NetConnection 127.0.0.1 -Port 27017`. |
 | A porta HTTP está ocupada (`EADDRINUSE`) | Confira o processo que usa a porta com `Get-NetTCPConnection -LocalPort <porta>` e siga a configuração de porta definida para a aplicação. |
+| O cliente tenta usar somente IPv6 para `localhost` | Use `http://127.0.0.1:3000` no cliente, com a porta configurada para a aplicação. |
 | A resposta HTTP é `404` | Confira o método, o caminho e a porta na documentação da rota. |
 | A rota externa retorna `502` ou `504` | Confira `DATTEBAYO_API_URL` e se o ambiente consegue acessar a API externa. O código `504` indica que a consulta ultrapassou o tempo limite. |

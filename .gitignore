@@ -6,6 +6,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Identificação acadêmica para entrega separada
+integrantes.txt
+
 # Logs e arquivos temporários
 logs/
 *.log

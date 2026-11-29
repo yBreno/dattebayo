@@ -32,8 +32,8 @@ function validateData(data, { textFields, referenceFields = [] }, requireName = 
 
   const { externalId } = fields;
   if (Object.hasOwn(fields, 'externalId') && externalId !== null &&
-      (!Number.isInteger(externalId) || externalId < 0)) {
-    throw new AppError('INVALID_DATA', 'O campo externalId deve ser um inteiro não negativo ou null.');
+      (!Number.isSafeInteger(externalId) || externalId < 0)) {
+    throw new AppError('INVALID_DATA', 'O campo externalId deve ser um inteiro seguro não negativo ou null.');
   }
 
   for (const field of referenceFields) {

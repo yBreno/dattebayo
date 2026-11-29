@@ -1,0 +1,713 @@
+{
+  "info": {
+    "name": "Tô Certo (Dattebayo)",
+    "description": "Demonstração manual da API REST. Envie as requisições individualmente na ordem de docs/API.md. As exclusões usam apenas os IDs de demonstração selecionados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "villageId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clanId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ninjaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "externalId",
+      "value": "1344",
+      "type": "string"
+    },
+    {
+      "key": "importedNinjaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ninjaTarget",
+      "value": "manual",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "item": [
+        {
+          "name": "Identificar aplicação",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verificar estado do banco",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Villages",
+      "item": [
+        {
+          "name": "Cadastrar vila",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/villages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "villages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Konoha\",\n  \"country\": \"País do Fogo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json()._id;",
+                  "  if (/^[a-f0-9]{24}$/i.test(id)) pm.collectionVariables.set('villageId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar vilas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/villages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "villages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar vila",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/villages/{{villageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "villages",
+                "{{villageId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar vila",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/villages/{{villageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "villages",
+                "{{villageId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leader\": \"Tsunade\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('villageId');",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('villageId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir vila",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/villages/{{villageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "villages",
+                "{{villageId}}"
+              ]
+            },
+            "description": "A exclusão usa o ID capturado no cadastro. Um vínculo ativo resulta em 409 e preserva o ID para uma nova tentativa."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('villageId');",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('villageId', id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) pm.collectionVariables.unset('villageId');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clans",
+      "item": [
+        {
+          "name": "Cadastrar clã",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Uzumaki\",\n  \"ability\": \"Técnicas de selamento\",\n  \"villageId\": \"{{villageId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json()._id;",
+                  "  if (/^[a-f0-9]{24}$/i.test(id)) pm.collectionVariables.set('clanId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar clãs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clans"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar clã",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clans/{{clanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clans",
+                "{{clanId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar clã",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clans/{{clanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clans",
+                "{{clanId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ability\": \"Técnicas de selamento e grande vitalidade\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('clanId');",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('clanId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir clã",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clans/{{clanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clans",
+                "{{clanId}}"
+              ]
+            },
+            "description": "A exclusão usa o ID capturado no cadastro. Um vínculo ativo resulta em 409 e preserva o ID para uma nova tentativa."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('clanId');",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('clanId', id);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) pm.collectionVariables.unset('clanId');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ninjas",
+      "item": [
+        {
+          "name": "Cadastrar ninja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ninjas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninjas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kushina Uzumaki\",\n  \"rank\": \"Jōnin\",\n  \"villageId\": \"{{villageId}}\",\n  \"clanId\": \"{{clanId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json()._id;",
+                  "  if (/^[a-f0-9]{24}$/i.test(id)) pm.collectionVariables.set('ninjaId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar ninjas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ninjas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninjas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar ninja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ninjas/{{selectedNinjaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninjas",
+                "{{selectedNinjaId}}"
+              ]
+            },
+            "description": "Use ninjaTarget = manual ou importado para selecionar o registro."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.collectionVariables.get('ninjaTarget') === 'importado' ? 'importedNinjaId' : 'ninjaId';",
+                  "const id = pm.collectionVariables.get(key);",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('selectedNinjaId', id);",
+                  "  pm.variables.set('selectedNinjaKey', key);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar ninja",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ninjas/{{ninjaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninjas",
+                "{{ninjaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rank\": \"Jōnin de elite\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('ninjaId');",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('ninjaId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir ninja",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ninjas/{{selectedNinjaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninjas",
+                "{{selectedNinjaId}}"
+              ]
+            },
+            "description": "Selecione o ninja da demonstração com ninjaTarget. Exclua os dois ninjas antes do clã e da vila."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.collectionVariables.get('ninjaTarget') === 'importado' ? 'importedNinjaId' : 'ninjaId';",
+                  "const id = pm.collectionVariables.get(key);",
+                  "if (!/^[a-f0-9]{24}$/i.test(id)) {",
+                  "  pm.execution.skipRequest();",
+                  "} else {",
+                  "  pm.variables.set('selectedNinjaId', id);",
+                  "  pm.variables.set('selectedNinjaKey', key);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) pm.collectionVariables.unset(pm.variables.get('selectedNinjaKey'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dattebayo API",
+      "item": [
+        {
+          "name": "Pesquisar Naruto Uzumaki",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/characters?name=Naruto%20Uzumaki",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "characters"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Naruto Uzumaki"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Importar Naruto Uzumaki",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/characters/{{externalId}}/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "characters",
+                "{{externalId}}",
+                "import"
+              ]
+            },
+            "description": "Use os IDs de demonstração ou envie {} para importar sem vínculos. O HTTP 201 atualiza importedNinjaId. Repita o mesmo POST para observar HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"villageId\": \"{{villageId}}\",\n  \"clanId\": \"{{clanId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json()._id;",
+                  "  if (/^[a-f0-9]{24}$/i.test(id)) pm.collectionVariables.set('importedNinjaId', id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

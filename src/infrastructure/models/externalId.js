@@ -1,7 +1,7 @@
 const { Error: MongooseError } = require('mongoose');
 
 function isExternalId(value) {
-  return Number.isInteger(value) && value >= 0;
+  return Number.isSafeInteger(value) && value >= 0;
 }
 
 const externalIdField = {
@@ -15,7 +15,7 @@ const externalIdField = {
   },
   validate: {
     validator: isExternalId,
-    message: 'externalId must be a non-negative integer.',
+    message: 'externalId must be a non-negative safe integer.',
   },
   index: {
     unique: true,

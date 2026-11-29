@@ -60,7 +60,7 @@ async function start() {
   app.use((request, response) => response.status(404).json({ message: 'Rota não encontrada.' }));
   app.use(handleError);
 
-  const server = app.listen(port);
+  const server = app.listen(port, '127.0.0.1');
   try {
     await once(server, 'listening');
     console.log(`Servidor disponível em http://localhost:${port}`);

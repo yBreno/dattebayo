@@ -2,7 +2,18 @@
 
 A URL base local é `http://localhost:3000`. Use a porta mostrada pelo servidor se `PORT` tiver sido configurada. [Instalação e execução](INSTALACAO.md)
 
-No Postman, crie a variável `baseUrl` com a URL base. Em `POST` e `PUT`, selecione **Body → raw → JSON** para enviar `Content-Type: application/json`. Para testar uma rota individual, substitua `:id` pelo `_id` recebido no cadastro. A API recebe esse identificador como uma string de 24 dígitos hexadecimais.
+No Postman, use a collection abaixo ou crie as requisições manualmente. Em `POST` e `PUT`, selecione **Body → raw → JSON** para enviar `Content-Type: application/json`. Para testar uma rota individual, substitua `:id` pelo `_id` recebido no cadastro. A API recebe esse identificador como uma string de 24 dígitos hexadecimais.
+
+## Collection do Postman
+
+Selecione **Import** no Postman e abra o arquivo JSON v2.1. Em **Variables** da collection, mantenha `baseUrl` em `http://localhost:3000` ou ajuste a porta da aplicação. A collection começa com `externalId = 1344`. Execute a sequência com **Send** em cada requisição, usando um banco separado para a demonstração. [Collection](../postman/Dattebayo.postman_collection.json) · [Configuração local](INSTALACAO.md)
+
+1. Em **Status**, envie **Identificar aplicação** e **Verificar estado do banco**. Ambos retornam HTTP 200 com o banco disponível.
+2. Envie **Cadastrar vila**, **Cadastrar clã** e **Cadastrar ninja**, nas respectivas pastas. Os scripts guardam os IDs locais em `villageId`, `clanId` e `ninjaId`. Os cadastros seguintes usam os IDs capturados para criar os vínculos.
+3. Consulte as listagens e os registros recém-criados. Envie **Atualizar vila**, **Atualizar clã** ou **Atualizar ninja** para mostrar um `PUT` parcial.
+4. Em **Dattebayo API**, envie **Pesquisar Naruto Uzumaki** e **Importar Naruto Uzumaki**. O HTTP 201 guarda o novo ID em `importedNinjaId` e preserva `ninjaId`. Mude `ninjaTarget` para `importado` nas variáveis da collection e envie **Consultar ninja** para ler o registro importado.
+5. Repita **Importar Naruto Uzumaki** para obter HTTP 409 por duplicidade. Envie **Excluir vila** enquanto o clã e os ninjas ainda estão vinculados para observar outro HTTP 409.
+6. Com `ninjaTarget = importado`, envie **Excluir ninja**. Mude `ninjaTarget` para `manual` e envie **Excluir ninja** novamente. Em seguida, envie **Excluir clã** e **Excluir vila**. Cada HTTP 204 limpa somente a variável do registro excluído.
 
 ## Rotas
 
@@ -40,7 +51,7 @@ As listagens retornam `[]` quando a coleção estiver vazia. As referências nas
 
 - `name` deve ser texto e conter algum caractere após a remoção dos espaços nas extremidades. `country`, `leader`, `ability` e `rank` aceitam strings.
 - `_id`, `createdAt` e `updatedAt` são gerados pela aplicação. Campos fora da tabela e operadores do MongoDB no corpo retornam HTTP 400.
-- `externalId` aceita um inteiro não negativo, inclusive `0`. O valor deve ser único na coleção. Omitir ou enviar `null` no cadastro deixa o campo ausente. Em uma atualização, `null` remove o campo.
+- `externalId` aceita um inteiro seguro de JavaScript entre `0` e `9007199254740991`. O valor deve ser único na coleção. Omitir ou enviar `null` no cadastro deixa o campo ausente. Em uma atualização, `null` remove o campo.
 - `villageId` e `clanId` aceitam o `_id` de um registro existente ou `null` para indicar ausência de vínculo. Um ninja pode pertencer a uma vila diferente da vila de seu clã.
 - Nesta API, **`PUT` é parcial**. Envie somente os campos que deseja alterar. Os demais valores são preservados. Para remover um vínculo, envie `null` no campo correspondente.
 

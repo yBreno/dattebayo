@@ -10,9 +10,9 @@
 
 Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O objetivo é construir uma API para cadastrar e consultar personagens e suas relações, com dados próprios e a opção de importar personagens de uma fonte externa.
 
-**Status.** A Fase 04 adicionou a pesquisa e a importação de personagens da Dattebayo API. O projeto oferece 19 endpoints, incluindo os CRUDs e as rotas de estado.
+**Status.** Desenvolvimento técnico concluído, com 19 endpoints. A entrega acadêmica depende dos materiais dos integrantes e da revisão final.
 
-[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 04](reports/04-integracao.md)
+[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Collection do Postman](postman/Dattebayo.postman_collection.json) · [Checklist de entrega](docs/ENTREGA.md) · [Relatório final](reports/05-finalizacao.md)
 
 ## Rotas disponíveis
 
@@ -41,7 +41,7 @@ A entrega incluirá o código-fonte, preferencialmente em um repositório Git, u
 | Clã (`Clan`) | `clans` | `ability`, `villageId`, `externalId` |
 | Ninja (`Ninja`) | `ninjas` | `rank`, `villageId`, `clanId`, `externalId` |
 
-Os três modelos têm `_id` gerado pelo Mongoose, `name` obrigatório e sem espaços nas extremidades, além de `createdAt` e `updatedAt`. Uma vila pode ter vários clãs e ninjas. Um clã pode ter vários ninjas. Os vínculos no clã e no ninja são opcionais. `externalId` aceita inteiros não negativos e tem unicidade por coleção quando informado.
+Os três modelos têm `_id` gerado pelo Mongoose, `name` obrigatório e sem espaços nas extremidades, além de `createdAt` e `updatedAt`. Uma vila pode ter vários clãs e ninjas. Um clã pode ter vários ninjas. Os vínculos no clã e no ninja são opcionais. `externalId` aceita inteiros seguros não negativos e tem unicidade por coleção quando informado.
 
 Os services verificam as referências informadas e impedem a exclusão de vilas ou clãs com vínculos ativos. Os repositories executam as operações de persistência e as consultas de vínculo. [Modelagem e contratos de persistência](docs/ARQUITETURA.md#persistência-implementada-na-fase-02)
 
@@ -66,4 +66,4 @@ Um único servidor Node.js reúne os services de Vila, Clã, Ninja e importaçã
 | 04 | Integração com a Dattebayo API |
 | 05 | Testes, correções e documentação final |
 
-Cada fase passa por revisão humana. Alterações no planejamento e o início da fase seguinte dependem de aprovação.
+O roadmap técnico está concluído e aguarda revisão humana final.

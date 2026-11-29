@@ -8,7 +8,7 @@ Para este projeto, a separação permite acompanhar o caminho de uma operação 
 
 ## Estrutura implementada na Fase 01
 
-- `index.js` lê `PORT` e `MONGODB_URI`, conecta ao MongoDB e inicia o Express com `express.json()` depois de confirmar a conexão.
+- `index.js` lê `PORT` e `MONGODB_URI`, conecta ao MongoDB e inicia o Express no endereço local `127.0.0.1` com `express.json()` depois de confirmar a conexão.
 - `src/infrastructure/database/mongodb.js` gerencia a conexão Mongoose. Para verificar a disponibilidade, confere o estado da conexão e envia um `ping` ao MongoDB.
 - `src/presentation/routes/status.js` agrupa `GET /` e `GET /health`. O `index.js` fornece à rota a função de verificação do banco. A resposta de saúde contém apenas o estado da aplicação e do banco.
 
@@ -23,13 +23,13 @@ Os models em `src/infrastructure/models` definem os tipos dos campos, os víncul
 | `findById(id)` | Retorna o registro ou `null` para um ID válido sem correspondência. |
 | `updateById(id, data)` | Aplica os campos fornecidos com validação de schema e retorna o registro atualizado ou `null` para um ID válido sem correspondência. |
 | `deleteById(id)` | Exclui e retorna o registro ou `null` para um ID válido sem correspondência. |
-| `findByExternalId(externalId)` | Busca por um inteiro não negativo e retorna o registro ou `null` quando o valor for inválido ou estiver sem correspondência. |
+| `findByExternalId(externalId)` | Busca por um inteiro seguro não negativo e retorna o registro ou `null` quando o valor for inválido ou estiver sem correspondência. |
 | `existsByVillageId(villageId)` | Clã e Ninja. Retorna `true` se houver vínculo com a vila informada e `false` se o vínculo ou o ID estiver ausente. |
 | `existsByClanId(clanId)` | Ninja. Retorna `true` se houver vínculo com o clã informado e `false` se o vínculo ou o ID estiver ausente. |
 
-O `externalId` guarda o ID original da Dattebayo API como um número inteiro não negativo, inclusive `0`. O `_id` continua sendo o identificador local. O índice único parcial de cada coleção inclui apenas valores numéricos de `externalId`. Assim, registros manuais podem omitir esse campo e coleções diferentes podem usar o mesmo número. Na criação, `null` equivale à ausência do campo. Na atualização, omitir o campo preserva o valor existente e enviar `null` remove o campo. O MongoDB rejeita duplicidades no índice com o código `11000`. [Índices parciais do MongoDB](https://www.mongodb.com/docs/manual/core/index-partial/)
+O `externalId` guarda o ID original da Dattebayo API como um inteiro seguro não negativo, inclusive `0`. O `_id` continua sendo o identificador local. O índice único parcial de cada coleção inclui apenas valores numéricos de `externalId`. Assim, registros manuais podem omitir esse campo e coleções diferentes podem usar o mesmo número. Na criação, `null` equivale à ausência do campo. Na atualização, omitir o campo preserva o valor existente e enviar `null` remove o campo. O MongoDB rejeita duplicidades no índice com o código `11000`. [Índices parciais do MongoDB](https://www.mongodb.com/docs/manual/core/index-partial/)
 
-A camada Domain fica no desenho arquitetural até haver regras que justifiquem representações próprias. Os schemas de persistência ficam em Infrastructure.
+Os schemas de persistência ficam em Infrastructure e as regras de negócio ficam nos services da camada Application.
 
 ## Services e API REST implementados na Fase 03
 
@@ -39,13 +39,14 @@ O projeto adota uma abordagem orientada a serviços em um único servidor Node.j
 
 Os três services expõem `create(data)`, `findAll()`, `findById(id)`, `updateById(id, data)` e `deleteById(id)`. Recebem dados em objetos JavaScript e IDs como strings de 24 dígitos hexadecimais. Retornam os registros processados ou a lista correspondente e sinalizam falhas esperadas com `AppError`. O `index.js` fornece explicitamente os repositories a cada service, o service a cada controller e o controller a cada router. Outra funcionalidade pode chamar o mesmo contrato e reutilizar as regras de negócio. [Guia da API e exemplos](API.md)
 
+Os services têm responsabilidades e contratos explícitos e colaboram por chamadas de função no mesmo processo. A inicialização, a implantação, a escala e as falhas do processo são compartilhadas. A interpretação dessa abordagem para o requisito de SOA deve ser confirmada com o professor. [Checklist de entrega](ENTREGA.md)
+
 Os controllers usam o resultado para montar a resposta HTTP. As gravações traduzem erros de validação ou conversão do Mongoose e duplicidade do índice de `externalId` em `AppError` na camada Infrastructure. O middleware da camada Presentation mapeia os códigos de aplicação para HTTP, responde a JSON inválido e usa uma mensagem genérica para falhas inesperadas. [Tratamento de erros no Express](https://expressjs.com/guide/error-handling/)
 
 ### Responsabilidades e direção das dependências
 
 | Camada ou componente | Responsabilidade |
 | --- | --- |
-| `domain/entities` | Representar Vila, Clã e Ninja e concentrar regras fundamentais das entidades. |
 | `application/services` | Implementar casos de uso, aplicar regras de negócio e coordenar persistência e integração pelos contratos recebidos. |
 | `infrastructure/database` | Configurar a conexão com o MongoDB. |
 | `infrastructure/models` | Definir schemas e modelos do Mongoose, incluindo a representação das referências no MongoDB. |
@@ -53,6 +54,7 @@ Os controllers usam o resultado para montar a resposta HTTP. As gravações trad
 | `infrastructure/external` | Consultar a Dattebayo API via `fetch` nativo e adaptar suas respostas para o contrato da aplicação. |
 | `presentation/controllers` | Interpretar parâmetros e corpo da requisição, chamar o serviço e converter resultados e erros em respostas HTTP. |
 | `presentation/routes` | Associar caminhos e métodos HTTP do Express aos controllers. |
+| `presentation/middleware` | Converter erros em respostas HTTP públicas. |
 | `index.js` | Configurar o servidor, instanciar adaptadores e serviços e conectar os componentes. |
 
 As setas mostram dependências de código e contratos. Os adaptadores de infraestrutura atendem aos contratos esperados pela aplicação. Durante a execução, os serviços chamam os adaptadores fornecidos pelo `index.js`.
@@ -63,17 +65,14 @@ flowchart TD
     Index --> Application["Application · serviços e contratos"]
     Index --> Infrastructure["Infrastructure · adaptadores"]
     Presentation --> Application
-    Application --> Domain["Domain · entidades e regras fundamentais"]
     Infrastructure -->|atende aos contratos| Application
 ```
 
-### Estrutura do projeto e diretórios previstos
+### Estrutura do projeto
 
 ```text
 dattebayo/
 ├── src/
-│   ├── domain/
-│   │   └── entities/
 │   ├── application/
 │   │   ├── errors/
 │   │   └── services/
@@ -87,6 +86,7 @@ dattebayo/
 │       ├── middleware/
 │       └── routes/
 ├── docs/
+├── postman/
 ├── reports/
 ├── .env.example
 ├── AGENTS.md
@@ -94,7 +94,6 @@ dattebayo/
 ├── index.js
 ├── package.json
 ├── package-lock.json
-├── integrantes.txt
 └── .gitignore
 ```
 
