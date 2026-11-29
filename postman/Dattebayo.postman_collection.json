@@ -706,6 +706,25 @@
               }
             }
           ]
+        },
+        {
+          "name": "Importar todos os dados da Dattebayo API",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Execução manual, sem corpo e possivelmente demorada. Use um banco separado para demonstração. O resumo indica os registros importados, ignorados e as falhas. A execução preserva os dados existentes.",
+            "url": {
+              "raw": "{{baseUrl}}/api/external/import-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "import-all"
+              ]
+            }
+          }
         }
       ]
     }

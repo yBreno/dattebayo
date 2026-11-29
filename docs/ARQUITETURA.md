@@ -57,7 +57,7 @@ Os controllers usam o resultado para montar a resposta HTTP. As gravações trad
 | `presentation/middleware` | Converter erros em respostas HTTP públicas. |
 | `index.js` | Configurar o servidor, instanciar adaptadores e serviços e conectar os componentes. |
 
-O router `swaggerRoutes.js` serve a interface em `/docs` e a [especificação OpenAPI](openapi.json) em `/docs/openapi.json`. Essas duas rotas de apresentação documentam os 19 endpoints funcionais. A especificação usa `/` como URL do servidor para enviar requisições à mesma origem, inclusive com uma porta personalizada. A interface usa os arquivos locais do pacote e mantém o validador remoto desativado.
+O router `swaggerRoutes.js` serve a interface em `/docs` e a [especificação OpenAPI](openapi.json) em `/docs/openapi.json`. Essas duas rotas de apresentação documentam os 20 endpoints funcionais. A especificação usa `/` como URL do servidor para enviar requisições à mesma origem, inclusive com uma porta personalizada. A interface usa os arquivos locais do pacote e mantém o validador remoto desativado.
 
 As setas mostram dependências de código e contratos. Os adaptadores de infraestrutura atendem aos contratos esperados pela aplicação. Durante a execução, os serviços chamam os adaptadores fornecidos pelo `index.js`.
 
@@ -180,6 +180,16 @@ As referências Mongoose indicam o tipo e o model relacionado. Os services verif
 As verificações de vínculo usam consultas separadas das gravações. Operações concorrentes podem se intercalar entre a consulta e a escrita. O MongoDB garante a unicidade do índice de `externalId` e os services aplicam as regras de relacionamento no fluxo convencional.
 
 ## Integração com a Dattebayo API
+
+### Importação em massa
+
+O `BulkImportService` recebe o client externo, os três services de cadastro e os repositories já usados pela aplicação. O client solicita até 100 registros por página e confere `currentPage`, `pageSize`, `total`, a quantidade recebida e IDs repetidos. As etapas de vilas, clãs e ninjas processam uma página por vez. Uma falha de página encerra a etapa afetada. As demais etapas ainda podem gravar seus registros válidos.
+
+O service indexa os candidatos por ID de membro e por nome externo, comparado após `trim` e conversão para minúsculas. Cada referência de ninja requer um único candidato entre as listas de membros e os nomes reconhecidos no campo pessoal. Para vincular um clã a uma vila, todos os IDs válidos da lista devem corresponder a uma só vila pelas listas de membros, sem membros ausentes ou ambíguos. Um catálogo incompleto suspende os vínculos que dependem dele. O destino é identificado pelo `externalId` e gravado como `ObjectId` local, mesmo que o nome do destino tenha sido editado no MongoDB.
+
+O service consulta o `externalId` antes de criar e trata a duplicidade confirmada pelo índice como registro ignorado. Uma trava em memória impede duas execuções concorrentes no mesmo processo. Gravações anteriores a uma falha são preservadas e a nova execução acrescenta somente registros ausentes. Alterações na origem durante a paginação podem exigir nova execução. [Contrato da importação em massa](API.md#importação-em-massa)
+
+### Pesquisa e importação individual
 
 O `index.js` fornece `DattebayoClient` e `NinjaService` ao `CharacterImportService`. O client em `infrastructure/external` consulta a URL de `DATTEBAYO_API_URL` ou o endereço padrão `https://dattebayo-api.onrender.com`. Usa `fetch` nativo com limite de dez segundos, confere o JSON e valida `id` e `name` antes de entregar os dados ao service. [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
 

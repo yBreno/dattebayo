@@ -875,6 +875,266 @@
           }
         }
       }
+    },
+    "/api/external/import-all": {
+      "post": {
+        "tags": [
+          "Dattebayo API"
+        ],
+        "summary": "Importar todos os dados da Dattebayo API",
+        "description": "Importa todos os personagens, clãs e vilas disponíveis na API externa para o MongoDB. Registros previamente importados são preservados. Envie sem corpo. A operação é síncrona e pode demorar. Vínculos locais são opcionais e exigem evidência inequívoca. Em caso de falha, os registros já gravados permanecem e a importação pode ser repetida. Os contadores de vínculo incluem apenas registros novos. O total de falhas conta registros recebidos que falharam, sem contar registros de páginas que não puderam ser lidas.",
+        "responses": {
+          "200": {
+            "description": "Importação concluída sem falhas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResult"
+                },
+                "example": {
+                  "status": "completed",
+                  "villages": {
+                    "received": 2,
+                    "imported": 2,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": true
+                  },
+                  "clans": {
+                    "received": 1,
+                    "imported": 1,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": true
+                  },
+                  "ninjas": {
+                    "received": 4,
+                    "imported": 3,
+                    "skipped": 1,
+                    "failed": 0,
+                    "paginationComplete": true
+                  },
+                  "totalImported": 6,
+                  "totalSkipped": 1,
+                  "totalFailed": 0,
+                  "linksEstablished": 4,
+                  "linksUnresolved": 3,
+                  "errorCount": 0,
+                  "errors": []
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "Importação incompleta, com registros importados ou ignorados. Verifique status e errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResult"
+                },
+                "example": {
+                  "status": "partial",
+                  "villages": {
+                    "received": 2,
+                    "imported": 2,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": true
+                  },
+                  "clans": {
+                    "received": 1,
+                    "imported": 1,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": true
+                  },
+                  "ninjas": {
+                    "received": 2,
+                    "imported": 1,
+                    "skipped": 1,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "totalImported": 4,
+                  "totalSkipped": 1,
+                  "totalFailed": 0,
+                  "linksEstablished": 2,
+                  "linksUnresolved": 1,
+                  "errorCount": 1,
+                  "errors": [
+                    {
+                      "collection": "ninjas",
+                      "scope": "page",
+                      "page": 2,
+                      "code": "EXTERNAL_FAILURE",
+                      "message": "A Dattebayo API retornou uma paginação incompleta ou inválida."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidInput"
+          },
+          "409": {
+            "description": "Outra importação em massa está em andamento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Já existe uma importação em massa em andamento."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha interna ou falha de persistência sem progresso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BulkImportResult"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Falha externa ou dados externos inválidos sem progresso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResult"
+                },
+                "example": {
+                  "status": "failed",
+                  "villages": {
+                    "received": 0,
+                    "imported": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "clans": {
+                    "received": 0,
+                    "imported": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "ninjas": {
+                    "received": 0,
+                    "imported": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "totalImported": 0,
+                  "totalSkipped": 0,
+                  "totalFailed": 0,
+                  "linksEstablished": 0,
+                  "linksUnresolved": 0,
+                  "errorCount": 3,
+                  "errors": [
+                    {
+                      "collection": "villages",
+                      "scope": "page",
+                      "page": 1,
+                      "code": "EXTERNAL_FAILURE",
+                      "message": "A Dattebayo API retornou uma paginação incompleta ou inválida."
+                    },
+                    {
+                      "collection": "clans",
+                      "scope": "page",
+                      "page": 1,
+                      "code": "EXTERNAL_FAILURE",
+                      "message": "A Dattebayo API retornou uma paginação incompleta ou inválida."
+                    },
+                    {
+                      "collection": "ninjas",
+                      "scope": "page",
+                      "page": 1,
+                      "code": "EXTERNAL_FAILURE",
+                      "message": "A Dattebayo API retornou uma paginação incompleta ou inválida."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Tempo limite da API externa sem progresso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResult"
+                },
+                "example": {
+                  "status": "failed",
+                  "villages": {
+                    "received": 0,
+                    "imported": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "clans": {
+                    "received": 0,
+                    "imported": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "ninjas": {
+                    "received": 0,
+                    "imported": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "paginationComplete": false
+                  },
+                  "totalImported": 0,
+                  "totalSkipped": 0,
+                  "totalFailed": 0,
+                  "linksEstablished": 0,
+                  "linksUnresolved": 0,
+                  "errorCount": 3,
+                  "errors": [
+                    {
+                      "collection": "villages",
+                      "scope": "page",
+                      "page": 1,
+                      "code": "EXTERNAL_TIMEOUT",
+                      "message": "A Dattebayo API demorou demais para responder."
+                    },
+                    {
+                      "collection": "clans",
+                      "scope": "page",
+                      "page": 1,
+                      "code": "EXTERNAL_TIMEOUT",
+                      "message": "A Dattebayo API demorou demais para responder."
+                    },
+                    {
+                      "collection": "ninjas",
+                      "scope": "page",
+                      "page": 1,
+                      "code": "EXTERNAL_TIMEOUT",
+                      "message": "A Dattebayo API demorou demais para responder."
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1328,6 +1588,142 @@
             "maximum": 9007199254740991,
             "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
             "nullable": true
+          }
+        }
+      },
+      "BulkImportCollection": {
+        "type": "object",
+        "required": [
+          "received",
+          "imported",
+          "skipped",
+          "failed",
+          "paginationComplete"
+        ],
+        "properties": {
+          "received": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paginationComplete": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BulkImportIssue": {
+        "type": "object",
+        "required": [
+          "collection",
+          "scope",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "collection": {
+            "type": "string",
+            "enum": [
+              "villages",
+              "clans",
+              "ninjas"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "page",
+              "record"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "externalId": {
+            "$ref": "#/components/schemas/ExternalId"
+          }
+        }
+      },
+      "BulkImportResult": {
+        "type": "object",
+        "required": [
+          "status",
+          "villages",
+          "clans",
+          "ninjas",
+          "totalImported",
+          "totalSkipped",
+          "totalFailed",
+          "linksEstablished",
+          "linksUnresolved",
+          "errorCount",
+          "errors"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "partial",
+              "failed"
+            ]
+          },
+          "villages": {
+            "$ref": "#/components/schemas/BulkImportCollection"
+          },
+          "clans": {
+            "$ref": "#/components/schemas/BulkImportCollection"
+          },
+          "ninjas": {
+            "$ref": "#/components/schemas/BulkImportCollection"
+          },
+          "totalImported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalSkipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalFailed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "linksEstablished": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "linksUnresolved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/BulkImportIssue"
+            }
           }
         }
       }

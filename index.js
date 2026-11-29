@@ -21,6 +21,8 @@ const createNinjaRoutes = require('./src/presentation/routes/ninjaRoutes');
 const createDattebayoClient = require('./src/infrastructure/external/dattebayoClient');
 const createCharacterImportService = require('./src/application/services/characterImportService');
 const createCharacterImportController = require('./src/presentation/controllers/characterImportController');
+const createBulkImportService = require('./src/application/services/bulkImportService');
+const createBulkImportController = require('./src/presentation/controllers/bulkImportController');
 const createExternalRoutes = require('./src/presentation/routes/externalRoutes');
 const swaggerRoutes = require('./src/presentation/routes/swaggerRoutes');
 const handleError = require('./src/presentation/middleware/handleError');
@@ -50,6 +52,10 @@ async function start() {
   const ninjaService = createNinjaService({ ninjaRepository, villageRepository, clanRepository });
   const dattebayoClient = createDattebayoClient(process.env.DATTEBAYO_API_URL);
   const characterImportService = createCharacterImportService({ dattebayoClient, ninjaService });
+  const bulkImportService = createBulkImportService({
+    dattebayoClient, villageService, clanService, ninjaService,
+    villageRepository, clanRepository, ninjaRepository,
+  });
 
   const app = express();
   app.use(express.json());
@@ -57,7 +63,9 @@ async function start() {
   app.use('/api/villages', createVillageRoutes(createVillageController(villageService)));
   app.use('/api/clans', createClanRoutes(createClanController(clanService)));
   app.use('/api/ninjas', createNinjaRoutes(createNinjaController(ninjaService)));
-  app.use('/api/external', createExternalRoutes(createCharacterImportController(characterImportService)));
+  app.use('/api/external', createExternalRoutes(
+    createCharacterImportController(characterImportService), createBulkImportController(bulkImportService),
+  ));
   app.use('/docs', swaggerRoutes);
   app.use((request, response) => response.status(404).json({ message: 'Rota não encontrada.' }));
   app.use(handleError);

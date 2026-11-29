@@ -4,7 +4,7 @@ A URL base local é `http://localhost:3000`. Use a porta mostrada pelo servidor 
 
 ## Swagger UI
 
-O Swagger UI é a ferramenta principal de demonstração. Ele usa a mesma origem da aplicação e exibe os 19 endpoints funcionais em cinco grupos. `GET /docs` abre a interface e `GET /docs/openapi.json` entrega a especificação OpenAPI 3.0.3. [Arquivo OpenAPI](openapi.json)
+O Swagger UI é a ferramenta principal de demonstração. Ele usa a mesma origem da aplicação e exibe os 20 endpoints funcionais em cinco grupos. `GET /docs` abre a interface e `GET /docs/openapi.json` entrega a especificação OpenAPI 3.0.3. [Arquivo OpenAPI](openapi.json)
 
 1. Inicie o MongoDB e execute `npm start` ou `npm run dev`. Para a demonstração, use um banco separado. [Configuração no Windows](INSTALACAO.md)
 2. Abra `http://localhost:3000/docs` no navegador. Ajuste a porta se necessário.
@@ -50,6 +50,7 @@ Selecione **Import** no Postman e abra o arquivo JSON v2.1. Em **Variables** da 
 | DELETE | `/api/ninjas/:id` | 204 · Sem corpo |
 | GET | `/api/external/characters?name=Naruto` | 200 · Até dez personagens externos |
 | POST | `/api/external/characters/:externalId/import` | 201 · Ninja importado |
+| POST | `/api/external/import-all` | 200 · Resumo da importação em massa concluída |
 
 As listagens retornam `[]` quando a coleção estiver vazia. As referências nas respostas aparecem como IDs locais. `GET /` retorna `{"name":"Tô Certo (Dattebayo)"}`. `GET /health` retorna `{"status":"ok","database":"connected"}` com HTTP 200. Se o MongoDB ficar indisponível depois que o servidor iniciou, `/health` retorna HTTP 503 com `{"status":"unavailable","database":"disconnected"}`.
 
@@ -203,6 +204,24 @@ O rank vem do primeiro texto válido de `rank.ninjaRank`. A ordem reconhecida, d
 ### 3. Consultar o ninja salvo
 
 Use o `_id` da resposta em `GET {{baseUrl}}/api/ninjas/:id` para conferir o registro. Repetir a importação de `1344` retorna HTTP 409 e preserva o ninja existente. Um ID externo sem personagem retorna HTTP 404. Consultas externas têm limite de dez segundos e são feitas a cada solicitação.
+
+## Importação em massa
+
+No Swagger UI, abra **Dattebayo API → Importar todos os dados da Dattebayo API**, clique em **Try it out** e depois em **Execute**. A requisição `POST /api/external/import-all` dispensa corpo. Para demonstração, configure um banco separado. No Postman, envie a requisição equivalente individualmente na pasta **Dattebayo API**.
+
+A operação é síncrona e pode demorar. O servidor pagina sequencialmente e grava primeiro vilas, depois clãs e por fim ninjas. O `externalId` identifica duplicatas por coleção, inclusive o valor `0`. Registros existentes são ignorados e preservados em cada reexecução, inclusive vínculos e edições manuais. Cadastros sem `externalId` são mantidos e podem coexistir com importados do mesmo nome.
+
+Para ninjas, o serviço combina as listas de membros e os nomes reconhecidos em `personal.clan` e `personal.affiliation`. Vínculos ambíguos ou contraditórios ficam ausentes. O clã recebe uma vila quando todos os membros listados apontam inequivocamente para a mesma vila. A reexecução acrescenta registros faltantes e preserva vínculos de registros já gravados. [Estratégia de vínculos](ARQUITETURA.md#importação-em-massa)
+
+| HTTP | Resultado |
+| --- | --- |
+| 200 | `completed`. As três etapas terminaram sem falhas. |
+| 207 | `partial`. Houve registros importados ou ignorados e pelo menos uma falha. |
+| 409 | Outra importação em massa está em andamento no mesmo processo. |
+| 502 ou 504 | `failed`. A falha externa impediu progresso. O código 504 indica timeout conforme o primeiro erro registrado. |
+| 500 | Falha local sem progresso ou erro interno inesperado. |
+
+O resumo traz `received`, `imported`, `skipped`, `failed` e `paginationComplete` por coleção. `totalFailed` conta falhas dos registros efetivamente recebidos. Páginas que falharam aparecem em `errors` e não acrescentam registros desconhecidos à contagem. `errorCount` conta todos os problemas e `errors` mostra os primeiros 30. `linksEstablished` e `linksUnresolved` contam apenas os vínculos opcionais dos novos clãs e ninjas.
 
 ## Respostas de erro
 

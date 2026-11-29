@@ -1,29 +1,6 @@
 const AppError = require('../errors/appError');
 
-const rankPeriods = ['Gaiden', 'Blank Period', 'Part II', 'Part I'];
-
-function cleanText(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function namesFrom(value) {
-  return (Array.isArray(value) ? value : [value]).map(cleanText).filter(Boolean);
-}
-
-function selectRank(character) {
-  const ranks = character.rank?.ninjaRank;
-  for (const period of rankPeriods) {
-    const rank = cleanText(ranks?.[period]);
-    if (rank) return rank;
-  }
-}
-
-function toNinjaData(character) {
-  const rank = selectRank(character);
-  const data = { externalId: character.id, name: character.name.trim() };
-  if (rank) data.rank = rank;
-  return data;
-}
+const { cleanText, namesFrom, toNinjaData } = require('./externalCharacter');
 
 function summarizeCharacter(character) {
   const summary = toNinjaData(character);

@@ -18,6 +18,7 @@ O desenvolvimento técnico do Tô Certo (Dattebayo) está concluído. A entrega 
 2. Na raiz, execute `npm.cmd ci`, copie `.env.example` para `.env` se necessário e configure `MONGODB_URI`. Para a demonstração, use um banco separado, como `dattebayo_demo`.
 3. Execute `npm start` ou `npm run dev` e abra `http://localhost:3000/docs` no navegador. [Guia do Swagger UI](API.md#swagger-ui)
 4. Selecione um endpoint, clique em **Try it out**, preencha os dados e clique em **Execute**. Confira o status HTTP e a resposta antes de demonstrar a próxima operação. A collection permanece disponível como alternativa. [Collection do Postman](../postman/Dattebayo.postman_collection.json)
+5. Para demonstrar a importação em massa, selecione **Dattebayo API → Importar todos os dados da Dattebayo API** no Swagger UI e execute sem corpo no banco de demonstração. Aguarde o resumo e confira o estado final antes de apresentar os resultados. A execução definitiva ficará a cargo do responsável pelo projeto. [Importação em massa](API.md#importação-em-massa)
 
 ## Pendências dos integrantes
 

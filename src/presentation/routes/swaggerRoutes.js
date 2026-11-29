@@ -28,6 +28,11 @@ const render = swaggerUi.setup(null, {
       background: #9a3412;
     }
     .swagger-ui .opblock-tag { border-bottom-color: #f97316; }
+    .swagger-ui .responses-wrapper > .opblock-section-header,
+    .swagger-ui .responses-wrapper > .responses-inner > h4,
+    .swagger-ui .responses-wrapper > .responses-inner > .responses-table:not(.live-responses-table) {
+      display: none;
+    }
   `,
 });
 

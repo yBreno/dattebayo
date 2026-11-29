@@ -10,9 +10,9 @@
 
 Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O objetivo é construir uma API para cadastrar e consultar personagens e suas relações, com dados próprios e a opção de importar personagens de uma fonte externa.
 
-**Status.** Desenvolvimento técnico concluído, com 19 endpoints funcionais. A Fase 06 adicionou duas rotas de documentação. A entrega acadêmica depende dos materiais dos integrantes e da revisão final.
+**Status.** A API tem 20 endpoints funcionais e duas rotas de documentação. A Fase 07 adicionou a importação em massa sob demanda. A entrega acadêmica depende dos materiais dos integrantes e da revisão final.
 
-[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Checklist de entrega](docs/ENTREGA.md) · [Relatório do Swagger UI](reports/06-swagger.md)
+[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Checklist de entrega](docs/ENTREGA.md) · [Relatório da importação em massa](reports/07-importacao-em-massa.md)
 
 ## Demonstração no navegador
 
@@ -27,6 +27,7 @@ Inicie o MongoDB e execute `npm start` ou `npm run dev`. Abra `http://localhost:
 | `/api/villages`, `/api/clans`, `/api/ninjas` | Cada recurso oferece listagem, busca por ID, cadastro, atualização parcial via `PUT` e exclusão. |
 | `GET /api/external/characters?name=Naruto` | Pesquisa até dez personagens na Dattebayo API. |
 | `POST /api/external/characters/:externalId/import` | Cadastra o personagem escolhido como ninja, com vínculos locais opcionais. |
+| `POST /api/external/import-all` | Importa vilas, clãs e personagens da API externa e retorna o resumo da execução. |
 
 ## Requisitos acadêmicos
 
@@ -53,6 +54,8 @@ Os services verificam as referências informadas e impedem a exclusão de vilas 
 
 A pesquisa retorna um resumo dos personagens sem gravar no MongoDB. A importação consulta novamente o personagem pelo ID externo e reaproveita o cadastro de ninja. A URL padrão é `https://dattebayo-api.onrender.com` e pode ser configurada por `DATTEBAYO_API_URL`. [Exemplo de pesquisa e importação](docs/API.md#pesquisa-e-importação-da-dattebayo-api) · [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
 
+A importação em massa percorre todas as páginas na ordem vila, clã e ninja. Ela preserva os registros existentes pelo `externalId`, aplica vínculos locais quando há evidência inequívoca e informa resultados parciais. [Como executar a importação em massa](docs/API.md#importação-em-massa)
+
 ## Tecnologias e arquitetura
 
 A aplicação usa Node.js, JavaScript puro com CommonJS, Express, MongoDB e Mongoose. A integração externa usa `fetch` nativo. O versionamento usa Git e GitHub.
@@ -70,5 +73,6 @@ Um único servidor Node.js reúne os services de Vila, Clã, Ninja e importaçã
 | 04 | Integração com a Dattebayo API |
 | 05 | Testes, correções e documentação final |
 | 06 | Documentação interativa com Swagger UI |
+| 07 | Importação em massa da Dattebayo API |
 
 O roadmap técnico está concluído e aguarda revisão humana final.

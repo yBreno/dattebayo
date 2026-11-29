@@ -5,7 +5,7 @@ Trabalho final da disciplina de Back-end de Ciência da Computação. O projeto 
 ## Escopo acadêmico
 
 - Modele as três entidades relacionadas, implemente CRUD completo para cada uma e persista os dados no MongoDB.
-- Preserve os contratos de pesquisa e importação da Dattebayo API documentados no [guia da API](docs/API.md).
+- Preserve os contratos de pesquisa, importação individual e importação em massa da Dattebayo API documentados no [guia da API](docs/API.md). A Fase 07 autoriza a importação em massa apenas quando solicitada pelo endpoint. Use um banco isolado na validação e preserve os registros existentes.
 - Preserve os atributos da V1 e os vínculos opcionais documentados em [Arquitetura](docs/ARQUITETURA.md#entidades-e-relacionamentos-da-v1). Obtenha aprovação antes de exigir vínculos para clãs sem vila definida ou ninjas sem vila atual ou sem clã conhecido.
 - A entrega acadêmica inclui código-fonte, vídeo de até cinco minutos gravado pelos alunos sem geração por IA e `integrantes.txt` com nome completo e RA, entregue separadamente do Git. Consulte o [checklist de entrega](docs/ENTREGA.md).
 
@@ -21,4 +21,4 @@ Trabalho final da disciplina de Back-end de Ciência da Computação. O projeto 
 - Antes de alterar arquivos, consulte o roadmap no [README](README.md), a [arquitetura](docs/ARQUITETURA.md), a [instalação](docs/INSTALACAO.md) e os relatórios das fases anteriores em [reports](reports/).
 - Trabalhe apenas na fase autorizada e dentro do escopo aprovado. Encerre após concluir a fase e aguarde autorização humana antes de iniciar a seguinte ou alterar o roadmap.
 - Gere um relatório técnico em `reports/` para cada fase. Registre decisões, alterações, validações efetivamente realizadas, problemas, pendências e status final. Informe esses pontos na entrega da fase e inclua o caminho do relatório.
-- A implementação técnica foi encerrada na Fase 05. Trabalhos posteriores dependem de autorização explícita.
+- A Fase 06 autorizou a documentação interativa e a Fase 07 autorizou a importação em massa. Trabalhos posteriores dependem de autorização explícita.
