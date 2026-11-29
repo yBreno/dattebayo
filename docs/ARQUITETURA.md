@@ -4,7 +4,17 @@
 
 A Clean Architecture separa as regras da aplicação dos detalhes de frameworks, banco de dados e interfaces externas. As dependências de código apontam para as regras internas. Assim, uma mudança no formato HTTP ou na persistência pode ser tratada no adaptador correspondente, com os serviços protegidos desse detalhe. [Regra de dependência, por Robert C. Martin](https://www.informit.com/articles/article.aspx?p=2832399)
 
-Para este projeto, a separação permite acompanhar o caminho de uma operação CRUD e explicar onde cada decisão acontece. O `index.js` será o ponto de composição que conecta os módulos concretos por injeção manual, quando necessário. Os serviços da aplicação recebem as operações de que precisam e usam dados JavaScript comuns, sem importar Express ou Mongoose.
+Para este projeto, a separação permite acompanhar o caminho de uma operação CRUD e explicar onde cada decisão acontece. O `index.js` é o ponto de composição que conecta os módulos concretos por injeção manual, quando necessário. Os serviços da aplicação receberão as operações de que precisam e usarão dados JavaScript comuns, sem importar Express ou Mongoose.
+
+## Estrutura implementada na Fase 01
+
+- `index.js` lê `PORT` e `MONGODB_URI`, conecta ao MongoDB e inicia o Express com `express.json()` depois de confirmar a conexão.
+- `src/infrastructure/database/mongodb.js` gerencia a conexão Mongoose. Para verificar a disponibilidade, confere o estado da conexão e envia um `ping` ao MongoDB.
+- `src/presentation/routes/status.js` agrupa `GET /` e `GET /health`. O `index.js` fornece à rota a função de verificação do banco. A resposta de saúde contém apenas o estado da aplicação e do banco.
+
+Os demais diretórios do desenho arquitetural serão criados conforme suas responsabilidades forem implementadas.
+
+## Arquitetura planejada
 
 ### Abordagem orientada a serviços
 
@@ -57,6 +67,7 @@ dattebayo/
 │       └── routes/
 ├── docs/
 ├── reports/
+├── .env.example
 ├── AGENTS.md
 ├── README.md
 ├── index.js

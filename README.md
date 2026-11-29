@@ -10,9 +10,16 @@
 
 Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O objetivo é construir uma API para cadastrar e consultar personagens e suas relações, com dados próprios e a opção de importar personagens de uma fonte externa.
 
-**Status.** Fase 00, dedicada à documentação e ao planejamento. A API está prevista para as próximas fases.
+**Status.** A Fase 01 configurou o servidor Express, a conexão obrigatória com o MongoDB e as rotas HTTP iniciais. Os CRUDs e a importação permanecem no planejamento.
 
-[Instalação no Windows](docs/INSTALACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 00](reports/00-documentacao.md)
+[Instalação no Windows](docs/INSTALACAO.md) · [Arquitetura](docs/ARQUITETURA.md) · [Relatório da Fase 01](reports/01-estrutura.md)
+
+## Rotas disponíveis
+
+| Rota | Resposta |
+| --- | --- |
+| `GET /` | HTTP 200 com o nome do projeto. |
+| `GET /health` | HTTP 200 quando o MongoDB responde ao teste de conexão ou HTTP 503 quando o banco fica indisponível após a inicialização. |
 
 ## Requisitos acadêmicos
 
@@ -33,13 +40,13 @@ A entrega incluirá o código-fonte, preferencialmente em um repositório Git, u
 
 Cada entidade terá CRUD completo. Uma vila pode reunir vários clãs e ninjas, e um clã pode reunir vários ninjas. A modelagem considerará clãs sem vila definida e ninjas sem clã conhecido ou sem vínculo atual com uma vila. Os atributos e as regras serão revisados antes da implementação.
 
-Também está prevista a pesquisa de personagens na Dattebayo API e a importação de personagens selecionados para o MongoDB local. Um serviço dedicado fará as consultas com `fetch` nativo. A disponibilidade, os endpoints e o formato das respostas serão confirmados antes da implementação, assim como o mapeamento dos campos para o cadastro local. [URL base da Dattebayo API](https://dattebayo-api.onrender.com) · [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
+Também está prevista a pesquisa de personagens na Dattebayo API e a importação de personagens selecionados para o MongoDB local. A Fase 01 realizou consultas de diagnóstico. Na fase de integração, um serviço dedicado fará as consultas com `fetch` nativo e os campos serão mapeados para o cadastro local. [URL base da Dattebayo API](https://dattebayo-api.onrender.com) · [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
 
 ## Tecnologias e arquitetura
 
-A aplicação usará Node.js, JavaScript puro com CommonJS, Express, MongoDB, Mongoose e `fetch` nativo. O versionamento será feito com Git e GitHub.
+A aplicação usa Node.js, JavaScript puro com CommonJS, Express, MongoDB e Mongoose. A integração externa usará `fetch` nativo. O versionamento usa Git e GitHub.
 
-Um único servidor Node.js reunirá serviços de negócio com responsabilidades e contratos definidos. A Clean Architecture simplificada organiza o domínio, os serviços da aplicação, os adaptadores de infraestrutura e a comunicação HTTP. O `index.js` fará a composição das dependências. [Documentação de arquitetura](docs/ARQUITETURA.md)
+Um único servidor Node.js reunirá serviços de negócio com responsabilidades e contratos definidos. A Clean Architecture simplificada organiza o domínio, os serviços da aplicação, os adaptadores de infraestrutura e a comunicação HTTP. O `index.js` já conecta o adaptador de banco de dados às rotas de estado. [Documentação de arquitetura](docs/ARQUITETURA.md)
 
 ## Roadmap
 
