@@ -2,6 +2,10 @@
 
 A URL base local é `http://localhost:3000`. Use a porta mostrada pelo servidor se `PORT` tiver sido configurada. [Instalação e execução](INSTALACAO.md)
 
+[Swagger UI](#swagger-ui) · [Rotas](#rotas) · [Campos aceitos](#campos-aceitos) · [Importação em massa](#importação-em-massa) · [Erros](#respostas-de-erro)
+
+---
+
 ## Swagger UI
 
 O Swagger UI é a ferramenta principal de demonstração. Ele usa a mesma origem da aplicação e exibe os 20 endpoints funcionais em cinco grupos. `GET /docs` abre a interface e `GET /docs/openapi.json` entrega a especificação OpenAPI 3.0.3. [Arquivo OpenAPI](openapi.json)
@@ -51,6 +55,8 @@ Selecione **Import** no Postman e abra o arquivo JSON v2.1. Em **Variables** da 
 | GET | `/api/external/characters?name=Naruto` | 200 · Até dez personagens externos |
 | POST | `/api/external/characters/:externalId/import` | 201 · Ninja importado |
 | POST | `/api/external/import-all` | 200 · Resumo da importação em massa concluída |
+
+As páginas `/docs` e `/docs/openapi.json` dão acesso à documentação. As rotas da tabela são os endpoints funcionais.
 
 As listagens retornam `[]` quando a coleção estiver vazia. As referências nas respostas aparecem como IDs locais. `GET /` retorna `{"name":"Tô Certo (Dattebayo)"}`. `GET /health` retorna `{"status":"ok","database":"connected"}` com HTTP 200. Se o MongoDB ficar indisponível depois que o servidor iniciou, `/health` retorna HTTP 503 com `{"status":"unavailable","database":"disconnected"}`.
 
@@ -224,6 +230,8 @@ Para ninjas, o serviço combina as listas de membros e os nomes reconhecidos em 
 O resumo traz `received`, `imported`, `skipped`, `failed` e `paginationComplete` por coleção. `totalFailed` conta falhas dos registros efetivamente recebidos. Páginas que falharam aparecem em `errors` e não acrescentam registros desconhecidos à contagem. `errorCount` conta todos os problemas e `errors` mostra os primeiros 30. `linksEstablished` e `linksUnresolved` contam apenas os vínculos opcionais dos novos clãs e ninjas.
 
 ## Respostas de erro
+
+Esta tabela resume as respostas com `message`. A rota de saúde usa os campos `status` e `database`. A importação em massa tem um resumo próprio para falhas de execução e resultados parciais.
 
 | HTTP | Quando ocorre | Exemplo de corpo |
 | --- | --- | --- |

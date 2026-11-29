@@ -1,5 +1,9 @@
 # Checklist de entrega acadêmica
 
+[Evidências técnicas](#requisitos-técnicos-e-evidências) · [Demonstração](#executar-e-demonstrar) · [Conferência da entrega](#pendências-dos-integrantes)
+
+---
+
 O desenvolvimento técnico do Tô Certo (Dattebayo) está concluído. A entrega acadêmica será finalizada pelos integrantes conforme a lista abaixo. [Relatório final](../reports/05-finalizacao.md)
 
 ## Requisitos técnicos e evidências
@@ -21,6 +25,8 @@ O desenvolvimento técnico do Tô Certo (Dattebayo) está concluído. A entrega 
 5. Para demonstrar a importação em massa, selecione **Dattebayo API → Importar todos os dados da Dattebayo API** no Swagger UI e execute sem corpo no banco de demonstração. Aguarde o resumo e confira o estado final antes de apresentar os resultados. A execução definitiva ficará a cargo do responsável pelo projeto. [Importação em massa](API.md#importação-em-massa)
 
 ## Pendências dos integrantes
+
+Faça esta conferência depois de testar a execução local.
 
 - [ ] Confirmar com o professor a interpretação de SOA aplicada ao projeto.
 - [ ] Gravar pelos próprios alunos um vídeo de até cinco minutos, sem geração por inteligência artificial. Disponibilizar o vídeo como público ou não listado.

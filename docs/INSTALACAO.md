@@ -1,5 +1,11 @@
 # Preparação do ambiente no Windows
 
+Este guia leva do clone à primeira requisição no Swagger UI. Use o PowerShell na raiz do projeto após clonar o repositório.
+
+[Pré-requisitos](#pré-requisitos-e-acesso-ao-repositório) · [Instalação](#instalação-e-execução) · [Verificação](#inicialização-e-verificação) · [Problemas comuns](#problemas-comuns)
+
+---
+
 ## Pré-requisitos e acesso ao repositório
 
 | Ferramenta | Uso no projeto | Referência oficial |

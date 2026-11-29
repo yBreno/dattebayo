@@ -1,12 +1,12 @@
 # Arquitetura da API
 
-## Clean Architecture simplificada
+## Visão geral
 
 A Clean Architecture separa as regras da aplicação dos detalhes de frameworks, banco de dados e interfaces externas. As dependências de código apontam para as regras internas. Assim, uma mudança no formato HTTP ou na persistência pode ser tratada no adaptador correspondente, com os serviços protegidos desse detalhe. [Regra de dependência, por Robert C. Martin](https://www.informit.com/articles/article.aspx?p=2832399)
 
 Para este projeto, a separação permite acompanhar o caminho de uma operação CRUD e explicar onde cada decisão acontece. O `index.js` conecta os módulos concretos por injeção manual. Os serviços da aplicação recebem as operações de que precisam e usam dados JavaScript comuns, sem importar Express ou Mongoose.
 
-## Estrutura implementada na Fase 01
+## Inicialização e disponibilidade
 
 - `index.js` lê `PORT` e `MONGODB_URI`, conecta ao MongoDB e inicia o Express no endereço local `127.0.0.1` com `express.json()` depois de confirmar a conexão.
 - `src/infrastructure/database/mongodb.js` gerencia a conexão Mongoose. Para verificar a disponibilidade, confere o estado da conexão e envia um `ping` ao MongoDB.
@@ -31,7 +31,7 @@ O `externalId` guarda o ID original da Dattebayo API como um inteiro seguro não
 
 Os schemas de persistência ficam em Infrastructure e as regras de negócio ficam nos services da camada Application.
 
-## Services e API REST implementados na Fase 03
+## Serviços e API REST
 
 ### Abordagem orientada a serviços
 
@@ -59,16 +59,34 @@ Os controllers usam o resultado para montar a resposta HTTP. As gravações trad
 
 O router `swaggerRoutes.js` serve a interface em `/docs` e a [especificação OpenAPI](openapi.json) em `/docs/openapi.json`. Essas duas rotas de apresentação documentam os 20 endpoints funcionais. A especificação usa `/` como URL do servidor para enviar requisições à mesma origem, inclusive com uma porta personalizada. A interface usa os arquivos locais do pacote e mantém o validador remoto desativado.
 
-As setas mostram dependências de código e contratos. Os adaptadores de infraestrutura atendem aos contratos esperados pela aplicação. Durante a execução, os serviços chamam os adaptadores fornecidos pelo `index.js`.
+### Fluxo de execução
+
+As setas representam chamadas e operações em tempo de execução.
 
 ```mermaid
-flowchart TD
-    Index["index.js · composição"] --> Presentation["Presentation · rotas e controllers"]
-    Index --> Application["Application · serviços e contratos"]
-    Index --> Infrastructure["Infrastructure · adaptadores"]
-    Presentation --> Application
-    Infrastructure -->|atende aos contratos| Application
+flowchart TB
+    Client["Cliente HTTP / Swagger UI"]
+    subgraph P["Presentation"]
+        Routes["Routes"] --> Controllers["Controllers"]
+    end
+    subgraph A["Application"]
+        Services["Services de CRUD e importação"]
+    end
+    subgraph I["Infrastructure"]
+        Repositories["Repositories"] --> Models["Models Mongoose"]
+        External["DattebayoClient"]
+    end
+    Client --> Routes
+    Controllers --> Services
+    Services --> Repositories
+    Services --> External
+    Models --> Mongo[("MongoDB")]
+    External --> API["Dattebayo API externa"]
 ```
+
+### Direção das dependências de código
+
+Os controllers dependem dos serviços que recebem e os serviços operam pelos contratos dos objetos injetados. Application não importa Express, Mongoose ou os adaptadores concretos. O `index.js` importa e conecta as três camadas. Os adaptadores traduzem falhas para `AppError`, definido em Application.
 
 ### Estrutura do projeto
 
@@ -101,30 +119,32 @@ dattebayo/
 
 ## Fluxo de uma requisição HTTP
 
-No exemplo de cadastro, o controller extrai os dados HTTP e chama o serviço. O serviço aplica as regras de negócio e solicita ao repository a gravação. O repository usa o model do Mongoose para persistir os dados. O controller devolve a resposta HTTP após o retorno do serviço.
+O diagrama acompanha a consulta de um ninja por ID, do Swagger UI à coleção `ninjas`.
 
 ```mermaid
 sequenceDiagram
-    participant C as Cliente HTTP
-    participant R as Rota Express
-    participant H as Controller
-    participant S as Serviço de negócio
-    participant P as Repository
-    participant M as Model Mongoose
-    participant B as MongoDB
-    C->>R: Envia requisição de cadastro
-    R->>H: Encaminha a requisição
-    H->>S: Solicita cadastro com os dados de entrada
-    S->>S: Aplica as regras de negócio
-    S->>P: Solicita a gravação
-    P->>M: Persiste conforme o schema
-    M->>B: Grava o documento
-    B-->>M: Confirma a gravação
-    M-->>P: Retorna o documento
-    P-->>S: Retorna os dados do cadastro
-    S-->>H: Retorna o resultado da operação
-    H-->>C: Responde com status HTTP e JSON
+    participant UI as Swagger UI
+    participant R as Ninja Routes
+    participant C as Ninja Controller
+    participant S as Ninja Service
+    participant P as Ninja Repository
+    participant M as Ninja Model
+    participant DB as MongoDB
+    UI->>R: GET /api/ninjas/:id
+    R->>C: findById
+    C->>S: findById(id)
+    S->>S: Valida o formato do ObjectId
+    S->>P: findById(id)
+    P->>M: findById(id).lean().exec()
+    M->>DB: Consulta ninjas por _id
+    DB-->>M: Documento ou null
+    M-->>P: Resultado da consulta
+    P-->>S: Registro ou null
+    S-->>C: Registro quando encontrado
+    C-->>UI: HTTP 200 com JSON
 ```
+
+O middleware retorna HTTP 400 para um ID malformado e HTTP 404 para um ID válido sem registro.
 
 ## Entidades e relacionamentos da V1
 
@@ -134,9 +154,9 @@ Os campos `_id`, `createdAt` e `updatedAt` são gerados pelo Mongoose. `name` é
 
 ```mermaid
 erDiagram
-    VILLAGE |o..o{ CLAN : "reúne"
-    VILLAGE |o..o{ NINJA : "abriga"
-    CLAN |o..o{ NINJA : "reúne"
+    VILLAGE |o..o{ CLAN : "reúne clãs"
+    VILLAGE |o..o{ NINJA : "abriga ninjas"
+    CLAN |o..o{ NINJA : "reúne ninjas"
     VILLAGE {
         ObjectId _id PK
         String name "obrigatório"
@@ -189,6 +209,25 @@ O service indexa os candidatos por ID de membro e por nome externo, comparado ap
 
 O service consulta o `externalId` antes de criar e trata a duplicidade confirmada pelo índice como registro ignorado. Uma trava em memória impede duas execuções concorrentes no mesmo processo. Gravações anteriores a uma falha são preservadas e a nova execução acrescenta somente registros ausentes. Alterações na origem durante a paginação podem exigir nova execução. [Contrato da importação em massa](API.md#importação-em-massa)
 
+```mermaid
+flowchart TB
+    UI["POST /api/external/import-all"] --> Controller["BulkImportController"]
+    Controller --> Bulk["BulkImportService"]
+    Bulk --> Client["DattebayoClient"]
+    Client --> API["Dattebayo API · páginas sequenciais"]
+    Bulk --> V["1. Vilas · VillageService.create"]
+    V --> C["2. Clãs · ClanService.create"]
+    C --> N["3. Ninjas · NinjaService.create"]
+    V --> Persist["Repositories e models"]
+    C --> Persist
+    N --> Persist
+    Persist --> DB[("MongoDB")]
+    N --> Summary["Resumo da execução"]
+    Summary -.-> Controller
+```
+
+As setas numeradas mostram a ordem das etapas. Cada uma consulta registros existentes por `externalId` antes de criar. O controller devolve o resumo com o status HTTP correspondente.
+
 ### Pesquisa e importação individual
 
 O `index.js` fornece `DattebayoClient` e `NinjaService` ao `CharacterImportService`. O client em `infrastructure/external` consulta a URL de `DATTEBAYO_API_URL` ou o endereço padrão `https://dattebayo-api.onrender.com`. Usa `fetch` nativo com limite de dez segundos, confere o JSON e valida `id` e `name` antes de entregar os dados ao service. [Documentação da Dattebayo API](https://github.com/viniciusschuelter/dattebayo-api)
@@ -196,41 +235,3 @@ O `index.js` fornece `DattebayoClient` e `NinjaService` ao `CharacterImportServi
 Na busca, `CharacterImportService.searchCharacters(name)` valida o nome e resume até dez resultados sem persistência. Na importação, `importCharacter(externalId, data)` solicita o objeto individual à API, confere a resposta por meio do client e encaminha `externalId`, `name`, `rank` quando disponível e os vínculos locais fornecidos para `NinjaService.create(data)`. O rank usa o primeiro texto válido entre `Gaiden`, `Blank Period`, `Part II` e `Part I`, nessa ordem. Clã e afiliações externos servem apenas para exibição. O NinjaService valida os vínculos e o repository grava o registro no MongoDB.
 
 O middleware responde com 404 para personagem inexistente, 409 para duplicidade, 502 para falha de comunicação ou resposta inválida e 504 quando a consulta excede o limite de tempo. A integração depende da disponibilidade e do formato da API externa. As consultas usam acesso direto à origem, sem cache ou retentativa automática na aplicação. [Guia de pesquisa e importação](API.md#pesquisa-e-importação-da-dattebayo-api)
-
-```mermaid
-sequenceDiagram
-    participant H as Cliente HTTP
-    participant C as CharacterImportController
-    participant S as CharacterImportService
-    participant D as DattebayoClient
-    participant A as Dattebayo API
-    participant N as NinjaService
-    participant P as NinjaRepository
-    participant M as MongoDB
-    alt Pesquisa por nome
-        H->>C: GET /api/external/characters?name=Naruto
-        C->>S: searchCharacters(name)
-        S->>D: Pesquisa com nome validado
-        D->>A: GET /characters com name e limit=10
-        A-->>D: Lista paginada
-        D-->>S: Lista validada
-        S-->>C: Resumos ou array vazio
-        C-->>H: HTTP 200
-    else Importação por ID externo
-        H->>C: POST /api/external/characters/:externalId/import
-        C->>S: importCharacter(externalId, data)
-        S->>D: Consulta pelo ID externo validado
-        D->>A: GET /characters/:externalId
-        A-->>D: Objeto do personagem
-        D-->>S: Personagem validado
-        S->>N: create com campos mapeados e vínculos locais
-        N->>N: Valida dados e consulta vínculos informados
-        N->>P: Solicita gravação do ninja
-        P->>M: Insere com índice único de externalId
-        M-->>P: Confirma gravação
-        P-->>N: Ninja cadastrado
-        N-->>S: Ninja cadastrado
-        S-->>C: Ninja cadastrado
-        C-->>H: HTTP 201
-    end
-```
