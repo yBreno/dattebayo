@@ -1,0 +1,1544 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tô Certo! (Dattebayo)",
+    "description": "API de gerenciamento do universo ninja.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Servidor local da documentação"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Status"
+    },
+    {
+      "name": "Villages"
+    },
+    {
+      "name": "Clans"
+    },
+    {
+      "name": "Ninjas"
+    },
+    {
+      "name": "Dattebayo API"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Identificar a aplicação",
+        "description": "Retorna o nome oficial da aplicação.",
+        "responses": {
+          "200": {
+            "description": "Aplicação disponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectStatus"
+                },
+                "example": {
+                  "name": "Tô Certo (Dattebayo)"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Verificar o estado do MongoDB",
+        "description": "Consulta a disponibilidade do MongoDB. Retorna 503 quando o banco estiver indisponível após a inicialização.",
+        "responses": {
+          "200": {
+            "description": "Banco disponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": {
+                  "status": "ok",
+                  "database": "connected"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "Banco indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": {
+                  "status": "unavailable",
+                  "database": "disconnected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/villages": {
+      "get": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Listar vilas",
+        "description": "Retorna os registros da coleção ou um array vazio.",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Village"
+                  }
+                },
+                "examples": {
+                  "records": {
+                    "summary": "Lista ilustrativa",
+                    "value": [
+                      {
+                        "_id": "674000000000000000000001",
+                        "name": "Konohagakure",
+                        "country": "País do Fogo",
+                        "leader": "Naruto Uzumaki",
+                        "createdAt": "2026-11-29T15:00:00.000Z",
+                        "updatedAt": "2026-11-29T15:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "empty": {
+                    "summary": "Coleção vazia",
+                    "value": []
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Cadastrar vila",
+        "description": "Cria a vila com nome obrigatório. Nomes podem se repetir. O externalId é opcional e único na coleção.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VillageCreate"
+              },
+              "example": {
+                "name": "Konohagakure",
+                "country": "País do Fogo",
+                "leader": "Naruto Uzumaki"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Konohagakure",
+                  "country": "País do Fogo",
+                  "leader": "Naruto Uzumaki",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidInput"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/villages/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/LocalId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Consultar vila por ID",
+        "description": "Retorna a vila correspondente ao ObjectId local informado.",
+        "responses": {
+          "200": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Konohagakure",
+                  "country": "País do Fogo",
+                  "leader": "Naruto Uzumaki",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidId"
+          },
+          "404": {
+            "$ref": "#/components/responses/VillageNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Atualizar vila",
+        "description": "O PUT é parcial. Envie somente os campos a alterar. Campos omitidos mantêm o valor anterior e nome informado não pode ser vazio. O externalId deve ser único quando informado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VillageUpdate"
+              },
+              "example": {
+                "leader": "Kakashi Hatake"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Konohagakure",
+                  "country": "País do Fogo",
+                  "leader": "Kakashi Hatake",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:05:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidInput"
+          },
+          "404": {
+            "$ref": "#/components/responses/VillageNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Excluir vila",
+        "description": "A exclusão é impedida enquanto houver clãs ou ninjas vinculados.",
+        "responses": {
+          "204": {
+            "description": "Exclusão concluída. A resposta tem corpo vazio."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidId"
+          },
+          "404": {
+            "$ref": "#/components/responses/VillageNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/VillageLinked"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/clans": {
+      "get": {
+        "tags": [
+          "Clans"
+        ],
+        "summary": "Listar clãs",
+        "description": "Retorna os registros da coleção ou um array vazio.",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Clan"
+                  }
+                },
+                "examples": {
+                  "records": {
+                    "summary": "Lista ilustrativa",
+                    "value": [
+                      {
+                        "_id": "674000000000000000000001",
+                        "name": "Uchiha",
+                        "ability": "Sharingan",
+                        "createdAt": "2026-11-29T15:00:00.000Z",
+                        "updatedAt": "2026-11-29T15:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "empty": {
+                    "summary": "Coleção vazia",
+                    "value": []
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Clans"
+        ],
+        "summary": "Cadastrar clã",
+        "description": "Cria o clã com nome obrigatório. Nomes podem se repetir. O externalId é opcional e único na coleção. O vínculo com vila é opcional e deve apontar para uma vila cadastrada quando informado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClanCreate"
+              },
+              "example": {
+                "name": "Uchiha",
+                "ability": "Sharingan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clan"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Uchiha",
+                  "ability": "Sharingan",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidReference"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/clans/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/LocalId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Clans"
+        ],
+        "summary": "Consultar clã por ID",
+        "description": "Retorna o clã correspondente ao ObjectId local informado.",
+        "responses": {
+          "200": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clan"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Uchiha",
+                  "ability": "Sharingan",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidId"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClanNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Clans"
+        ],
+        "summary": "Atualizar clã",
+        "description": "O PUT é parcial. Envie somente os campos a alterar. Campos omitidos mantêm o valor anterior e nome informado não pode ser vazio. O externalId deve ser único quando informado. O vínculo com vila é opcional e deve apontar para uma vila cadastrada quando informado. Envie null para remover um vínculo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClanUpdate"
+              },
+              "example": {
+                "ability": "Sharingan e técnicas de fogo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clan"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Uchiha",
+                  "ability": "Sharingan e técnicas de fogo",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:05:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidReference"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClanNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Clans"
+        ],
+        "summary": "Excluir clã",
+        "description": "A exclusão é impedida enquanto houver ninjas vinculados.",
+        "responses": {
+          "204": {
+            "description": "Exclusão concluída. A resposta tem corpo vazio."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidId"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClanNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ClanLinked"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/ninjas": {
+      "get": {
+        "tags": [
+          "Ninjas"
+        ],
+        "summary": "Listar ninjas",
+        "description": "Retorna os registros da coleção ou um array vazio.",
+        "responses": {
+          "200": {
+            "description": "Lista de registros.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ninja"
+                  }
+                },
+                "examples": {
+                  "records": {
+                    "summary": "Lista ilustrativa",
+                    "value": [
+                      {
+                        "_id": "674000000000000000000001",
+                        "name": "Sasuke Uchiha",
+                        "rank": "Genin",
+                        "createdAt": "2026-11-29T15:00:00.000Z",
+                        "updatedAt": "2026-11-29T15:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "empty": {
+                    "summary": "Coleção vazia",
+                    "value": []
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ninjas"
+        ],
+        "summary": "Cadastrar ninja",
+        "description": "Cria o ninja com nome obrigatório. Nomes podem se repetir. O externalId é opcional e único na coleção. Vila e clã são opcionais. Cada ID informado deve existir. A vila do ninja pode ser diferente da vila do clã.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NinjaCreate"
+              },
+              "example": {
+                "name": "Sasuke Uchiha",
+                "rank": "Genin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ninja"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Sasuke Uchiha",
+                  "rank": "Genin",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidReference"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/ninjas/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/LocalId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Ninjas"
+        ],
+        "summary": "Consultar ninja por ID",
+        "description": "Retorna o ninja correspondente ao ObjectId local informado.",
+        "responses": {
+          "200": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ninja"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Sasuke Uchiha",
+                  "rank": "Genin",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidId"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Ninjas"
+        ],
+        "summary": "Atualizar ninja",
+        "description": "O PUT é parcial. Envie somente os campos a alterar. Campos omitidos mantêm o valor anterior e nome informado não pode ser vazio. O externalId deve ser único quando informado. Vila e clã são opcionais. Cada ID informado deve existir. A vila do ninja pode ser diferente da vila do clã. Envie null para remover um vínculo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NinjaUpdate"
+              },
+              "example": {
+                "rank": "Chūnin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro de exemplo. Use o _id retornado pela sua aplicação nas operações por ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ninja"
+                },
+                "example": {
+                  "_id": "674000000000000000000001",
+                  "name": "Sasuke Uchiha",
+                  "rank": "Chūnin",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:05:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidReference"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Ninjas"
+        ],
+        "summary": "Excluir ninja",
+        "description": "Exclui somente o ninja selecionado.",
+        "responses": {
+          "204": {
+            "description": "Exclusão concluída. A resposta tem corpo vazio."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidId"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/external/characters": {
+      "get": {
+        "tags": [
+          "Dattebayo API"
+        ],
+        "summary": "Pesquisar personagens por nome",
+        "description": "Consulta até dez personagens na Dattebayo API sem gravar dados. Uma pesquisa sem correspondências retorna um array vazio.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "Nome ou parte do nome. Informe um único valor com pelo menos um caractere que não seja espaço.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "example": "Naruto Uzumaki"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumos dos personagens encontrados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "$ref": "#/components/schemas/ExternalCharacter"
+                  }
+                },
+                "examples": {
+                  "naruto": {
+                    "summary": "Naruto Uzumaki",
+                    "value": [
+                      {
+                        "externalId": 1344,
+                        "name": "Naruto Uzumaki",
+                        "rank": "Kage",
+                        "clan": "Uzumaki",
+                        "affiliations": [
+                          "Konohagakure",
+                          "Mount Myōboku",
+                          "Allied Shinobi Forces"
+                        ]
+                      }
+                    ]
+                  },
+                  "empty": {
+                    "summary": "Sem resultados",
+                    "value": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MissingName"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ExternalFailure"
+          },
+          "504": {
+            "$ref": "#/components/responses/ExternalTimeout"
+          }
+        }
+      }
+    },
+    "/api/external/characters/{externalId}/import": {
+      "post": {
+        "tags": [
+          "Dattebayo API"
+        ],
+        "summary": "Importar personagem como ninja",
+        "description": "Consulta novamente o personagem externo e cadastra um ninja. O rank usa o primeiro texto válido entre Gaiden, Blank Period, Part II e Part I. Omitido quando indisponível. Os vínculos são opcionais e devem usar os ObjectIds retornados no cadastro ou na consulta dos registros locais. A reimportação retorna 409 e preserva o cadastro existente.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "description": "ID externo em dígitos decimais. Consulte o valor retornado pela pesquisa.",
+            "schema": {
+              "$ref": "#/components/schemas/ExternalId"
+            },
+            "example": 1344
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharacterImport"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ninja cadastrado. O _id mostrado é ilustrativo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ninja"
+                },
+                "example": {
+                  "_id": "674000000000000000000002",
+                  "externalId": 1344,
+                  "name": "Naruto Uzumaki",
+                  "rank": "Kage",
+                  "createdAt": "2026-11-29T15:00:00.000Z",
+                  "updatedAt": "2026-11-29T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidImport"
+          },
+          "404": {
+            "$ref": "#/components/responses/ExternalNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Duplicate"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ExternalFailure"
+          },
+          "504": {
+            "$ref": "#/components/responses/ExternalTimeout"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ObjectId": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{24}$",
+        "description": "ObjectId local de 24 dígitos hexadecimais."
+      },
+      "ExternalId": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "Identificador externo numérico. O valor zero é válido."
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ProjectStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "Tô Certo (Dattebayo)"
+            ]
+          }
+        }
+      },
+      "HealthStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "database"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "disconnected"
+            ]
+          }
+        }
+      },
+      "ExternalCharacter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "externalId",
+          "name"
+        ],
+        "properties": {
+          "externalId": {
+            "$ref": "#/components/schemas/ExternalId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "rank": {
+            "type": "string",
+            "description": "Rank disponível no período reconhecido mais recente."
+          },
+          "clan": {
+            "description": "Texto ou lista de nomes de clãs externos, para exibição.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "affiliations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Afiliações externas para exibição."
+          }
+        }
+      },
+      "CharacterImport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "clanId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de um clã já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          }
+        }
+      },
+      "Village": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "_id",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "_id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "country": {
+            "type": "string",
+            "description": "País da vila."
+          },
+          "leader": {
+            "type": "string",
+            "description": "Nome do líder."
+          },
+          "externalId": {
+            "$ref": "#/components/schemas/ExternalId"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VillageCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "country": {
+            "type": "string",
+            "description": "País da vila."
+          },
+          "leader": {
+            "type": "string",
+            "description": "Nome do líder."
+          },
+          "externalId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
+            "nullable": true
+          }
+        }
+      },
+      "VillageUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "country": {
+            "type": "string",
+            "description": "País da vila."
+          },
+          "leader": {
+            "type": "string",
+            "description": "Nome do líder."
+          },
+          "externalId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
+            "nullable": true
+          }
+        }
+      },
+      "Clan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "_id",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "_id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "ability": {
+            "type": "string",
+            "description": "Habilidade característica do clã."
+          },
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "externalId": {
+            "$ref": "#/components/schemas/ExternalId"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClanCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "ability": {
+            "type": "string",
+            "description": "Habilidade característica do clã."
+          },
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "externalId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
+            "nullable": true
+          }
+        }
+      },
+      "ClanUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "ability": {
+            "type": "string",
+            "description": "Habilidade característica do clã."
+          },
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "externalId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
+            "nullable": true
+          }
+        }
+      },
+      "Ninja": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "_id",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "_id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "rank": {
+            "type": "string",
+            "description": "Rank do ninja."
+          },
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "clanId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de um clã já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "externalId": {
+            "$ref": "#/components/schemas/ExternalId"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NinjaCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "rank": {
+            "type": "string",
+            "description": "Rank do ninja."
+          },
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "clanId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de um clã já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "externalId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
+            "nullable": true
+          }
+        }
+      },
+      "NinjaUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Nome com pelo menos um caractere que não seja espaço. As extremidades são aparadas."
+          },
+          "rank": {
+            "type": "string",
+            "description": "Rank do ninja."
+          },
+          "villageId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de uma vila já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "clanId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ObjectId de um clã já cadastrado. Consulte seu _id na API local. Omita ou envie null para indicar ausência de vínculo.",
+            "nullable": true
+          },
+          "externalId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Opcional e único na coleção. Na criação, null equivale à omissão. Na atualização, null remove o campo.",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "parameters": {
+      "LocalId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Use um _id retornado pelo cadastro ou pela listagem do recurso local.",
+        "schema": {
+          "$ref": "#/components/schemas/ObjectId"
+        }
+      }
+    },
+    "responses": {
+      "InvalidInput": {
+        "description": "Dados, parâmetros ou JSON inválidos.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "O corpo contém um campo não permitido."
+            }
+          }
+        }
+      },
+      "InvalidReference": {
+        "description": "Objeto inválido ou referência local malformada ou inexistente.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "A vila informada não existe."
+            }
+          }
+        }
+      },
+      "InvalidId": {
+        "description": "ObjectId local malformado.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "O campo id deve ser um ObjectId válido."
+            }
+          }
+        }
+      },
+      "InvalidImport": {
+        "description": "ID externo, JSON, corpo ou referência local inválida.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "O identificador externo deve ser um inteiro não negativo válido."
+            }
+          }
+        }
+      },
+      "MissingName": {
+        "description": "Parâmetro name ausente, vazio ou repetido.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Informe um nome de personagem para pesquisar."
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Registro local inexistente.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Ninja não encontrado."
+            }
+          }
+        }
+      },
+      "ExternalNotFound": {
+        "description": "Personagem externo inexistente.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Personagem externo não encontrado."
+            }
+          }
+        }
+      },
+      "Duplicate": {
+        "description": "externalId já existe na coleção.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Este externalId já está em uso."
+            }
+          }
+        }
+      },
+      "VillageLinked": {
+        "description": "A vila tem clãs ou ninjas vinculados.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "A vila possui clãs ou ninjas vinculados."
+            }
+          }
+        }
+      },
+      "ClanLinked": {
+        "description": "O clã tem ninjas vinculados.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "O clã possui ninjas vinculados."
+            }
+          }
+        }
+      },
+      "ExternalFailure": {
+        "description": "Falha de comunicação, erro HTTP da origem ou resposta externa inválida.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "A Dattebayo API retornou uma resposta inválida."
+            }
+          }
+        }
+      },
+      "ExternalTimeout": {
+        "description": "O tempo limite de dez segundos da consulta externa foi excedido.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "A Dattebayo API demorou demais para responder."
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Falha interna inesperada.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Ocorreu um erro interno."
+            }
+          }
+        }
+      },
+      "VillageNotFound": {
+        "description": "Registro local inexistente.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Vila não encontrada."
+            }
+          }
+        }
+      },
+      "ClanNotFound": {
+        "description": "Registro local inexistente.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Clã não encontrado."
+            }
+          }
+        }
+      }
+    }
+  }
+}

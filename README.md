@@ -10,9 +10,13 @@
 
 Trabalho final da disciplina de Back-end do curso de Ciência da Computação. O objetivo é construir uma API para cadastrar e consultar personagens e suas relações, com dados próprios e a opção de importar personagens de uma fonte externa.
 
-**Status.** Desenvolvimento técnico concluído, com 19 endpoints. A entrega acadêmica depende dos materiais dos integrantes e da revisão final.
+**Status.** Desenvolvimento técnico concluído, com 19 endpoints funcionais. A Fase 06 adicionou duas rotas de documentação. A entrega acadêmica depende dos materiais dos integrantes e da revisão final.
 
-[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Collection do Postman](postman/Dattebayo.postman_collection.json) · [Checklist de entrega](docs/ENTREGA.md) · [Relatório final](reports/05-finalizacao.md)
+[Instalação no Windows](docs/INSTALACAO.md) · [Guia da API](docs/API.md) · [Arquitetura](docs/ARQUITETURA.md) · [Checklist de entrega](docs/ENTREGA.md) · [Relatório do Swagger UI](reports/06-swagger.md)
+
+## Demonstração no navegador
+
+Inicie o MongoDB e execute `npm start` ou `npm run dev`. Abra `http://localhost:3000/docs`, selecione uma operação e clique em **Try it out**. Preencha os dados, clique em **Execute** e confira o status HTTP e o corpo da resposta. Use a porta configurada para a aplicação. [Passo a passo](docs/API.md#swagger-ui) · [Collection opcional do Postman](postman/Dattebayo.postman_collection.json)
 
 ## Rotas disponíveis
 
@@ -65,5 +69,6 @@ Um único servidor Node.js reúne os services de Vila, Clã, Ninja e importaçã
 | 03 | Services, controllers e CRUDs |
 | 04 | Integração com a Dattebayo API |
 | 05 | Testes, correções e documentação final |
+| 06 | Documentação interativa com Swagger UI |
 
 O roadmap técnico está concluído e aguarda revisão humana final.

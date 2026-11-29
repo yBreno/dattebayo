@@ -57,6 +57,8 @@ Os controllers usam o resultado para montar a resposta HTTP. As gravações trad
 | `presentation/middleware` | Converter erros em respostas HTTP públicas. |
 | `index.js` | Configurar o servidor, instanciar adaptadores e serviços e conectar os componentes. |
 
+O router `swaggerRoutes.js` serve a interface em `/docs` e a [especificação OpenAPI](openapi.json) em `/docs/openapi.json`. Essas duas rotas de apresentação documentam os 19 endpoints funcionais. A especificação usa `/` como URL do servidor para enviar requisições à mesma origem, inclusive com uma porta personalizada. A interface usa os arquivos locais do pacote e mantém o validador remoto desativado.
+
 As setas mostram dependências de código e contratos. Os adaptadores de infraestrutura atendem aos contratos esperados pela aplicação. Durante a execução, os serviços chamam os adaptadores fornecidos pelo `index.js`.
 
 ```mermaid

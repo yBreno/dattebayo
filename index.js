@@ -22,6 +22,7 @@ const createDattebayoClient = require('./src/infrastructure/external/dattebayoCl
 const createCharacterImportService = require('./src/application/services/characterImportService');
 const createCharacterImportController = require('./src/presentation/controllers/characterImportController');
 const createExternalRoutes = require('./src/presentation/routes/externalRoutes');
+const swaggerRoutes = require('./src/presentation/routes/swaggerRoutes');
 const handleError = require('./src/presentation/middleware/handleError');
 
 async function start() {
@@ -57,6 +58,7 @@ async function start() {
   app.use('/api/clans', createClanRoutes(createClanController(clanService)));
   app.use('/api/ninjas', createNinjaRoutes(createNinjaController(ninjaService)));
   app.use('/api/external', createExternalRoutes(createCharacterImportController(characterImportService)));
+  app.use('/docs', swaggerRoutes);
   app.use((request, response) => response.status(404).json({ message: 'Rota não encontrada.' }));
   app.use(handleError);
 

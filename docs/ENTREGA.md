@@ -16,8 +16,8 @@ O desenvolvimento técnico do Tô Certo (Dattebayo) está concluído. A entrega 
 
 1. Clone o repositório, instale Node.js 24 LTS a partir da versão 24.10.0 e tenha o MongoDB Community em execução. [Guia de instalação](INSTALACAO.md)
 2. Na raiz, execute `npm.cmd ci`, copie `.env.example` para `.env` se necessário e configure `MONGODB_URI`. Para a demonstração, use um banco separado, como `dattebayo_demo`.
-3. Execute `npm.cmd start`. No Postman, selecione **Import** e escolha o arquivo JSON da collection. Confira `baseUrl` em **Variables**. [Collection do Postman](../postman/Dattebayo.postman_collection.json)
-4. Siga a sequência de demonstração com **Send** em cada requisição. Ela cobre o estado da aplicação, os cadastros vinculados, a importação, os conflitos e a limpeza dos registros da demonstração. [Sequência da collection](API.md#collection-do-postman)
+3. Execute `npm start` ou `npm run dev` e abra `http://localhost:3000/docs` no navegador. [Guia do Swagger UI](API.md#swagger-ui)
+4. Selecione um endpoint, clique em **Try it out**, preencha os dados e clique em **Execute**. Confira o status HTTP e a resposta antes de demonstrar a próxima operação. A collection permanece disponível como alternativa. [Collection do Postman](../postman/Dattebayo.postman_collection.json)
 
 ## Pendências dos integrantes
 

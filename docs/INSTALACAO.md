@@ -9,6 +9,7 @@
 | MongoDB Community Server | Executar o banco de dados local. | [Instalação do MongoDB Community no Windows](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-windows/) |
 | Git | Clonar o repositório e acompanhar as mudanças. | [Git para Windows](https://git-scm.com/download/win) |
 | MongoDB Compass (opcional) | Consultar as coleções por uma interface gráfica. | [Download do MongoDB Compass](https://www.mongodb.com/try/download/compass) |
+| Navegador | Acessar o Swagger UI para testar a API. | [Instruções do Swagger UI](API.md#swagger-ui) |
 | Postman ou Insomnia (opcionais) | Enviar requisições HTTP à API local. | [Download do Postman](https://www.postman.com/downloads/) · [Download do Insomnia](https://insomnia.rest/download) |
 
 O manifesto exige Node.js 24.10.0 ou superior e usa Express 5.3.0 e Mongoose 9.13.1. A regressão final usou MongoDB Community 9.0.8. A linha MongoDB 8.0 também é compatível com o Mongoose escolhido. [Opções no Node.js 24.10.0](https://nodejs.org/download/release/v24.10.0/docs/api/cli.html) · [Compatibilidade do Mongoose com MongoDB](https://mongoosejs.com/docs/compatibility.html)
@@ -66,7 +67,9 @@ curl.exe -i http://localhost:3000/health
 
 `GET /` retorna HTTP 200 com `{"name":"Tô Certo (Dattebayo)"}`. `GET /health` retorna HTTP 200 com `{"status":"ok","database":"connected"}` enquanto o MongoDB responde. Se o banco ficar indisponível com o servidor já iniciado, `GET /health` retorna HTTP 503 com `{"status":"unavailable","database":"disconnected"}`. Encerre a aplicação com `Ctrl+C` no terminal em que ela foi iniciada.
 
-Para demonstrar os cadastros em um banco separado, ajuste `MONGODB_URI` para um nome próprio, como `mongodb://127.0.0.1:27017/dattebayo_demo`, e reinicie a aplicação. [Sequência no Postman](API.md#collection-do-postman)
+Para demonstrar os cadastros em um banco separado, ajuste `MONGODB_URI` para um nome próprio, como `mongodb://127.0.0.1:27017/dattebayo_demo`, e reinicie a aplicação. Abra `http://localhost:3000/docs`, selecione uma operação, clique em **Try it out**, preencha os dados e clique em **Execute**. Confira o status HTTP e o corpo da resposta. [Guia do Swagger UI](API.md#swagger-ui)
+
+As dependências diretas são Express 5.3.0, Mongoose 9.13.1 e Swagger UI Express 5.0.1. A interface e seus recursos estáticos são instalados pelo npm e servidos pelo Express local.
 
 ### Problemas comuns
 

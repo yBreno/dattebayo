@@ -2,9 +2,21 @@
 
 A URL base local é `http://localhost:3000`. Use a porta mostrada pelo servidor se `PORT` tiver sido configurada. [Instalação e execução](INSTALACAO.md)
 
-No Postman, use a collection abaixo ou crie as requisições manualmente. Em `POST` e `PUT`, selecione **Body → raw → JSON** para enviar `Content-Type: application/json`. Para testar uma rota individual, substitua `:id` pelo `_id` recebido no cadastro. A API recebe esse identificador como uma string de 24 dígitos hexadecimais.
+## Swagger UI
+
+O Swagger UI é a ferramenta principal de demonstração. Ele usa a mesma origem da aplicação e exibe os 19 endpoints funcionais em cinco grupos. `GET /docs` abre a interface e `GET /docs/openapi.json` entrega a especificação OpenAPI 3.0.3. [Arquivo OpenAPI](openapi.json)
+
+1. Inicie o MongoDB e execute `npm start` ou `npm run dev`. Para a demonstração, use um banco separado. [Configuração no Windows](INSTALACAO.md)
+2. Abra `http://localhost:3000/docs` no navegador. Ajuste a porta se necessário.
+3. Abra o grupo desejado e selecione uma operação. Clique em **Try it out**.
+4. Preencha os parâmetros e o corpo JSON quando aplicáveis. Para operações por ID local ou vínculos, use o `_id` retornado no cadastro ou na listagem da mesma instância.
+5. Clique em **Execute** e confira o código HTTP e o corpo da resposta. As operações de escrita acessam o banco configurado para a aplicação.
+
+Para demonstrar a integração, pesquise `Naruto Uzumaki` no grupo **Dattebayo API** e importe o ID externo `1344`. O corpo pode ficar vazio ou conter apenas os vínculos locais opcionais.
 
 ## Collection do Postman
+
+O Postman é uma alternativa opcional. Em requisições manuais com corpo, selecione **Body → raw → JSON**. Para consultas individuais, use o `_id` retornado pela API, uma string de 24 dígitos hexadecimais.
 
 Selecione **Import** no Postman e abra o arquivo JSON v2.1. Em **Variables** da collection, mantenha `baseUrl` em `http://localhost:3000` ou ajuste a porta da aplicação. A collection começa com `externalId = 1344`. Execute a sequência com **Send** em cada requisição, usando um banco separado para a demonstração. [Collection](../postman/Dattebayo.postman_collection.json) · [Configuração local](INSTALACAO.md)
 
